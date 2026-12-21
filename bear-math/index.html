@@ -16,7 +16,7 @@
     <!-- 引入親切可愛的圓體字型 -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bpmf+Huninn&family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
 
     <style>
         /* ================= 真正滿版設定 (100vw x 100dvh) ================= */
@@ -48,6 +48,24 @@
 
         /* Tailwind 預設沒有 border-3，需自行補上，否則框線不會出現 */
         .border-3 { border-width: 3px; }
+
+        /* 孩子會看到的畫面：國字右側帶注音（Bpmf Huninn 注音粉圓） */
+        .zhuyin {
+            font-family: 'Fredoka', 'Bpmf Huninn', 'Noto Sans TC', sans-serif;
+            font-synthesis: none; /* 避免模擬粗體讓注音糊在一起 */
+        }
+
+        /* 注音很小，畫面上的小字要放大才看得清楚 */
+        @media (min-width: 640px) {
+            .zhuyin .zy-small { font-size: 1.25rem !important; line-height: 1.6; opacity: 1; }
+        }
+        /* 直立：模式按鈕排成 2x2、頂部列省略總計時間，避免文字折行 */
+        @media (orientation: portrait) {
+            .mode-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+            .total-timer { display: none !important; }
+            .result-actions { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+            .result-actions > :last-child { grid-column: 1 / -1; }
+        }
 
         /* 可愛立體按鈕 */
         .btn-3d {
@@ -222,7 +240,7 @@
     <div class="app-shell">
 
         <!-- ================= 畫面 1：滿版開始畫面 ================= -->
-        <section id="startScreen" class="w-full h-full flex flex-col justify-between p-4 sm:p-6 lg:p-8 overflow-y-auto nice-scroll">
+        <section id="startScreen" class="zhuyin w-full h-full flex flex-col justify-between p-4 sm:p-6 lg:p-8 overflow-y-auto nice-scroll">
             <!-- 頂部工具列：學習紀錄、音效、全螢幕 -->
             <div class="flex justify-between items-center gap-2 flex-wrap">
                 <button onclick="openStatsScreen()" class="btn-3d btn-purple text-white rounded-full px-4 py-2 sm:px-5 sm:py-2.5 flex items-center gap-2 text-base sm:text-xl font-black cursor-pointer">
@@ -257,26 +275,26 @@
 
                 <!-- 1. 練習模式選擇 -->
                 <div class="w-full">
-                    <p class="text-sm sm:text-lg font-black text-amber-900/75 mb-2">1. 選擇練習模式</p>
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4">
+                    <p class="zy-small text-sm font-black text-amber-900/90 mb-2">1. 選擇練習模式</p>
+                    <div class="mode-grid grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4">
                         <button onclick="selectMode('smart')" id="mode-smart" class="btn-3d btn-white btn-selected rounded-3xl py-3 sm:py-5 px-2 font-black text-lg sm:text-2xl text-gray-700 cursor-pointer">
-                            🌟 智慧混練<br><span class="text-xs sm:text-sm font-bold opacity-80">針對弱點強化</span>
+                            🌟 智慧混練<br><span class="zy-small text-xs font-bold">針對弱點強化</span>
                         </button>
                         <button onclick="selectMode('wrong')" id="mode-wrong" class="btn-3d btn-white rounded-3xl py-3 sm:py-5 px-2 font-black text-lg sm:text-2xl text-rose-600 cursor-pointer">
-                            📕 錯題特訓<br><span class="text-xs sm:text-sm font-bold opacity-80">專攻錯題本</span>
+                            📕 錯題特訓<br><span class="zy-small text-xs font-bold">專攻錯題本</span>
                         </button>
                         <button onclick="selectMode('add')" id="mode-add" class="btn-3d btn-white rounded-3xl py-3 sm:py-5 px-2 font-black text-lg sm:text-2xl text-gray-700 cursor-pointer">
-                            ➕ 加法練習<br><span class="text-xs sm:text-sm font-bold opacity-80">0~10 最大 10</span>
+                            ➕ 加法練習<br><span class="zy-small text-xs font-bold">0~10 最大 10</span>
                         </button>
                         <button onclick="selectMode('sub')" id="mode-sub" class="btn-3d btn-white rounded-3xl py-3 sm:py-5 px-2 font-black text-lg sm:text-2xl text-gray-700 cursor-pointer">
-                            ➖ 減法練習<br><span class="text-xs sm:text-sm font-bold opacity-80">0~10 最小 0</span>
+                            ➖ 減法練習<br><span class="zy-small text-xs font-bold">0~10 最小 0</span>
                         </button>
                     </div>
                 </div>
 
                 <!-- 2. 回合題數選擇 -->
                 <div class="w-full">
-                    <p class="text-sm sm:text-lg font-black text-amber-900/75 mb-2">2. 這次要挑戰幾題？</p>
+                    <p class="zy-small text-sm font-black text-amber-900/90 mb-2">2. 這次要挑戰幾題？</p>
                     <div class="grid grid-cols-3 gap-3 sm:gap-5">
                         <button onclick="selectCount(5)" id="count-5" class="btn-3d btn-white rounded-3xl py-3 sm:py-5 font-black text-xl sm:text-3xl text-gray-700 cursor-pointer">
                             5 題
@@ -300,7 +318,7 @@
         </section>
 
         <!-- ================= 畫面 2：滿版答題畫面 ================= -->
-        <section id="quizScreen" class="hidden w-full h-full flex-col overflow-hidden">
+        <section id="quizScreen" class="zhuyin hidden w-full h-full flex-col overflow-hidden">
             <!-- 頂部狀態列 -->
             <header class="w-full bg-amber-100/95 px-3 sm:px-5 py-2 sm:py-3 border-b-4 border-amber-300 flex-shrink-0">
                 <div class="flex items-center justify-between gap-2 mb-1.5 flex-wrap">
@@ -320,8 +338,8 @@
                             <span class="text-sm sm:text-lg font-black text-sky-700" title="本題經過時間">
                                 ⏱ <span id="questionTimerText">0.0 秒</span>
                             </span>
-                            <span class="text-sky-300 hidden sm:inline">|</span>
-                            <span class="text-xs sm:text-base font-bold text-sky-600 hidden sm:inline" title="本回合總時間">
+                            <span class="total-timer text-sky-300 hidden sm:inline">|</span>
+                            <span class="total-timer text-xs sm:text-base font-bold text-sky-600 hidden sm:inline" title="本回合總時間">
                                 總計 <span id="totalTimerText">00:00</span>
                             </span>
                         </div>
@@ -407,7 +425,7 @@
         </section>
 
         <!-- ================= 畫面 3：滿版結算畫面 ================= -->
-        <section id="resultScreen" class="hidden w-full h-full flex-col justify-between p-4 sm:p-6 lg:p-8 overflow-y-auto nice-scroll">
+        <section id="resultScreen" class="zhuyin hidden w-full h-full flex-col justify-between p-4 sm:p-6 lg:p-8 overflow-y-auto nice-scroll">
             <div class="flex-1 flex flex-col items-center justify-center text-center w-full max-w-5xl mx-auto">
                 <div id="resultTrophy" class="text-7xl sm:text-8xl mb-1 animate-bounce-in">🏆</div>
                 <h2 id="resultTitle" class="text-3xl sm:text-5xl font-black text-amber-600 mb-1">
@@ -427,19 +445,19 @@
                 <!-- 成績統計卡 (4欄) -->
                 <div class="w-full grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-4">
                     <div class="bg-amber-50 border-3 border-amber-300 rounded-3xl p-3 sm:p-4 shadow-sm">
-                        <div class="text-xs sm:text-base font-bold text-amber-800">一次答對</div>
+                        <div class="zy-small text-xs font-bold text-amber-800">一次答對</div>
                         <div id="scoreText" class="text-2xl sm:text-4xl font-black text-amber-600 mt-1">8 / 10</div>
                     </div>
                     <div class="bg-orange-50 border-3 border-orange-300 rounded-3xl p-3 sm:p-4 shadow-sm">
-                        <div class="text-xs sm:text-base font-bold text-orange-800">獲得星星</div>
+                        <div class="zy-small text-xs font-bold text-orange-800">獲得星星</div>
                         <div id="totalStarsText" class="text-2xl sm:text-4xl font-black text-orange-500 mt-1">8 ⭐</div>
                     </div>
                     <div class="bg-sky-50 border-3 border-sky-300 rounded-3xl p-3 sm:p-4 shadow-sm">
-                        <div class="text-xs sm:text-base font-bold text-sky-800">平均每題</div>
+                        <div class="zy-small text-xs font-bold text-sky-800">平均每題</div>
                         <div id="avgTimeResultText" class="text-2xl sm:text-4xl font-black text-sky-600 mt-1">3.2 秒</div>
                     </div>
                     <div class="bg-emerald-50 border-3 border-emerald-300 rounded-3xl p-3 sm:p-4 shadow-sm">
-                        <div class="text-xs sm:text-base font-bold text-emerald-800">本回合總計</div>
+                        <div class="zy-small text-xs font-bold text-emerald-800">總計時間</div>
                         <div id="roundTotalTimeText" class="text-2xl sm:text-4xl font-black text-emerald-600 mt-1">32 秒</div>
                     </div>
                 </div>
@@ -461,7 +479,7 @@
             </div>
 
             <!-- 底部按鈕 -->
-            <div class="w-full max-w-5xl mx-auto grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+            <div class="w-full max-w-5xl mx-auto result-actions grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
                 <button onclick="startWeakQuickPractice()" class="btn-3d btn-rose py-4 sm:py-5 rounded-3xl text-white font-black text-xl sm:text-2xl cursor-pointer">
                     📕 針對錯題特訓
                 </button>
@@ -470,7 +488,7 @@
                 </button>
                 <div class="flex gap-3">
                     <button onclick="openStatsScreen('wrong')" class="btn-3d btn-purple flex-1 py-4 sm:py-5 rounded-3xl text-white font-black text-lg sm:text-xl cursor-pointer">
-                        📕 查看錯題本
+                        📕 錯題本
                     </button>
                     <button onclick="goHome()" class="btn-3d btn-blue flex-1 py-4 sm:py-5 rounded-3xl text-white font-black text-lg sm:text-xl cursor-pointer">
                         🏠 首頁
@@ -661,11 +679,11 @@
     </div>
 
     <!-- 答題中返回首頁的確認彈窗 -->
-    <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="confirmModal" class="zhuyin hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white rounded-[2.5rem] p-7 max-w-md w-full text-center shadow-2xl border-4 border-amber-300 animate-bounce-in">
             <div class="text-6xl mb-2">🐻</div>
             <h3 class="text-2xl font-black text-amber-700 mb-2">要先休息、回首頁嗎？</h3>
-            <p class="text-base font-bold text-gray-600 mb-6">這回合的成績不會留下紀錄，但答錯的題目已經記在錯題本囉！</p>
+            <p class="zy-small text-base font-bold text-gray-600 mb-6">這回合的成績不會留下紀錄，但答錯的題目已經記在錯題本囉！</p>
             <div class="flex gap-4">
                 <button onclick="closeConfirmModal()" class="btn-3d btn-orange flex-1 py-3.5 rounded-2xl font-black text-lg text-white cursor-pointer">
                     繼續挑戰
@@ -678,11 +696,11 @@
     </div>
 
     <!-- 可愛訊息提示彈窗（如錯題本為空） -->
-    <div id="infoModal" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="infoModal" class="zhuyin hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white rounded-[2.5rem] p-7 max-w-md w-full text-center shadow-2xl border-4 border-emerald-300 animate-bounce-in">
             <div class="text-6xl mb-2">🎉</div>
             <h3 id="infoModalTitle" class="text-2xl font-black text-emerald-700 mb-2">錯題本是空的喔！</h3>
-            <p id="infoModalBody" class="text-base font-bold text-gray-600 mb-6">太棒了，目前沒有需要重練的錯題！要改玩「智慧混練」嗎？</p>
+            <p id="infoModalBody" class="zy-small text-base font-bold text-gray-600 mb-6">太棒了，目前沒有需要重練的錯題！要改玩「智慧混練」嗎？</p>
             <div class="flex gap-3">
                 <button onclick="closeInfoModal()" class="btn-3d btn-white flex-1 py-3 rounded-2xl font-black text-lg text-gray-700 cursor-pointer">
                     我知道了
@@ -763,6 +781,55 @@
                 console.warn('無法儲存紀錄:', e);
             }
         }
+
+        // ================= 注音：破音字與變調 =================
+        // 字型預設顯示每個字的第一個讀音；其他讀音要在字後面加「異體字選擇子」。
+        // 格式：[詞, 每個字用第幾個讀音]，0 = 預設。新增文字時，若注音不對就在這裡補一筆（長詞放前面）。
+        const ZHUYIN_READINGS = [
+            ['數數看', '110'],   // ㄕㄨˇ ㄕㄨˇ
+            ['第一次', '000'],   // 序數的「一」不變調
+            ['一次', '10'],      // ㄧˊ
+            ['一下', '10'],
+            ['一題', '20'],      // ㄧˋ
+            ['一回', '20'],
+            ['一點', '20'],
+            ['一起', '20'],
+            ['不會', '10'],      // ㄅㄨˊ
+            ['做得', '01'],      // ˙ㄉㄜ
+            ['重練', '10'],      // ㄔㄨㄥˊ
+            ['囉', '2']          // ˙ㄌㄨㄛ
+        ];
+        const zhuyinPattern = new RegExp(ZHUYIN_READINGS.map(([word]) => word).join('|'), 'g');
+        const zhuyinMap = new Map(ZHUYIN_READINGS);
+
+        function toZhuyin(text) {
+            return text.replace(/[\u{E01E0}-\u{E01E5}]/gu, '').replace(zhuyinPattern, word =>
+                [...word].map((ch, i) => {
+                    const n = Number(zhuyinMap.get(word)[i]);
+                    return n ? ch + String.fromCodePoint(0xE01E0 + n) : ch;
+                }).join(''));
+        }
+
+        function applyZhuyin(node) {
+            if (node.nodeType === Node.TEXT_NODE) {
+                const converted = toZhuyin(node.data);
+                if (converted !== node.data) node.data = converted;
+            } else {
+                node.childNodes.forEach(applyZhuyin);
+            }
+        }
+
+        // 畫面文字會動態更換，更換後自動補上正確讀音
+        const zhuyinObserver = new MutationObserver(records => {
+            records.forEach(rec => {
+                if (rec.type === 'characterData') applyZhuyin(rec.target);
+                else rec.addedNodes.forEach(applyZhuyin);
+            });
+        });
+        document.querySelectorAll('.zhuyin').forEach(el => {
+            applyZhuyin(el);
+            zhuyinObserver.observe(el, { childList: true, characterData: true, subtree: true });
+        });
 
         // ================= 狀態變數 =================
         let gameMode = 'smart'; // 'smart', 'wrong', 'add', 'sub'
@@ -1295,7 +1362,7 @@
                 let msg = praiseWords[Math.floor(Math.random() * praiseWords.length)];
                 if (comboCount >= 3) msg = `🔥 連續答對 ${comboCount} 題！`;
                 if (graduated) msg = '這題學會了，錯題畢業！';
-                feedback.innerHTML = `<span class="text-green-600">🎉 ${msg} <span class="text-lg sm:text-2xl text-emerald-500">(${(elapsedMs / 1000).toFixed(1)}秒)</span></span>`;
+                feedback.innerHTML = `<span class="text-green-600">🎉 ${msg} <span class="whitespace-nowrap text-lg sm:text-2xl text-emerald-500">(${(elapsedMs / 1000).toFixed(1)}秒)</span></span>`;
 
                 document.getElementById('keypad').classList.add('opacity-45', 'pointer-events-none');
                 document.getElementById('nextBtnText').textContent = (currentIndex + 1 === totalQuestions) ? '看成績' : '下一題';
