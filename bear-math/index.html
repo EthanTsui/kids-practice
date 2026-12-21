@@ -1,0 +1,1777 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>小熊摘星星 - 智慧心算大冒險</title>
+    <meta name="description" content="國小一年級 0 到 10 加減法心算遊戲，附錯題本與學習紀錄。">
+    <meta name="theme-color" content="#FEF3C7">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="小熊摘星星">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="icon-180.png">
+    <link rel="apple-touch-icon" href="icon-180.png">
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入親切可愛的圓體字型 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+
+    <style>
+        /* ================= 真正滿版設定 (100vw x 100dvh) ================= */
+        html, body {
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            font-family: 'Fredoka', 'Noto Sans TC', sans-serif;
+            background-color: #FFFBEB;
+            background-image: radial-gradient(#FDE68A 2.5px, transparent 2.5px);
+            background-size: 32px 32px;
+            touch-action: manipulation;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .app-shell {
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+        }
+
+        /* Tailwind 預設沒有 border-3，需自行補上，否則框線不會出現 */
+        .border-3 { border-width: 3px; }
+
+        /* 可愛立體按鈕 */
+        .btn-3d {
+            transition: transform 0.08s, box-shadow 0.08s;
+        }
+        .btn-3d:active:not(:disabled) {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.15) !important;
+        }
+
+        .btn-orange {
+            background: linear-gradient(180deg, #FB923C 0%, #F97316 100%);
+            box-shadow: 0 6px 0 #C2410C;
+        }
+        .btn-blue {
+            background: linear-gradient(180deg, #60A5FA 0%, #3B82F6 100%);
+            box-shadow: 0 6px 0 #1D4ED8;
+        }
+        .btn-green {
+            background: linear-gradient(180deg, #4ADE80 0%, #22C55E 100%);
+            box-shadow: 0 6px 0 #15803D;
+        }
+        .btn-purple {
+            background: linear-gradient(180deg, #A78BFA 0%, #8B5CF6 100%);
+            box-shadow: 0 6px 0 #6D28D9;
+        }
+        .btn-rose {
+            background: linear-gradient(180deg, #FB7185 0%, #F43F5E 100%);
+            box-shadow: 0 6px 0 #BE123C;
+        }
+        .btn-white {
+            background: #FFFFFF;
+            box-shadow: 0 5px 0 #D1D5DB;
+            border: 3px solid #E5E7EB;
+        }
+        .btn-white:active:not(:disabled) {
+            background: #FEF3C7;
+            border-color: #FCD34D;
+        }
+        .btn-selected {
+            background: #FEF08A !important;
+            border: 4px solid #F59E0B !important;
+            box-shadow: 0 5px 0 #D97706 !important;
+            color: #92400E !important;
+        }
+
+        /* 動態超大算式字體 */
+        .math-display {
+            font-size: clamp(3.3rem, 10.5vw, 8rem);
+            line-height: 1.05;
+        }
+        .answer-slot {
+            min-width: clamp(4rem, 12vw, 9rem);
+            height: clamp(4rem, 12vw, 9rem);
+            font-size: clamp(3rem, 9.5vw, 7.2rem);
+        }
+
+        /* 橫向模式自適應：左側題目、右側超大鍵盤 */
+        @media (orientation: landscape) and (min-width: 768px) {
+            .quiz-body-layout {
+                flex-direction: row !important;
+            }
+            .quiz-left-pane {
+                flex: 1.15;
+                height: 100%;
+                padding: 1rem 1.25rem;
+            }
+            .quiz-right-pane {
+                flex: 1;
+                height: 100%;
+                padding: 1rem 1.25rem;
+                border-top: none !important;
+                border-left: 4px solid #FDE68A;
+            }
+            .math-display {
+                font-size: clamp(3.6rem, 7.2vw, 7.2rem);
+            }
+            .answer-slot {
+                min-width: clamp(4.2rem, 8.2vw, 8rem);
+                height: clamp(4.2rem, 8.2vw, 8rem);
+                font-size: clamp(3.2rem, 6.8vw, 6.8rem);
+            }
+        }
+
+        /* 動畫效果 */
+        @keyframes bounceIn {
+            0% { transform: scale(0.3); opacity: 0; }
+            50% { transform: scale(1.06); opacity: 1; }
+            70% { transform: scale(0.96); }
+            100% { transform: scale(1); }
+        }
+        .animate-bounce-in {
+            animation: bounceIn 0.45s cubic-bezier(0.215, 0.610, 0.355, 1.000);
+        }
+
+        /* 置中標籤專用：保留水平置中的位移，避免彈出時歪一邊 */
+        @keyframes badgeIn {
+            0% { transform: translateX(-50%) scale(0.3); opacity: 0; }
+            60% { transform: translateX(-50%) scale(1.06); opacity: 1; }
+            100% { transform: translateX(-50%) scale(1); }
+        }
+        .animate-badge-in {
+            animation: badgeIn 0.45s ease-out;
+        }
+
+        @keyframes gentleShake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-10px); }
+            40% { transform: translateX(10px); }
+            60% { transform: translateX(-6px); }
+            80% { transform: translateX(6px); }
+        }
+        .animate-shake {
+            animation: gentleShake 0.45s ease-in-out;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes popStar {
+            0% { transform: scale(0) rotate(0deg); opacity: 1; }
+            100% { transform: translate(var(--tx), var(--ty)) scale(1.4) rotate(var(--rot)); opacity: 0; }
+        }
+        .confetti-star {
+            position: fixed;
+            pointer-events: none;
+            z-index: 60;
+            font-size: clamp(2rem, 4vw, 3.5rem);
+            animation: popStar 0.95s ease-out forwards;
+        }
+
+        /* 減法劃掉效果 */
+        .crossed-out {
+            position: relative;
+            opacity: 0.38;
+            filter: grayscale(45%);
+        }
+        .crossed-out::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: -5px;
+            right: -5px;
+            height: 6px;
+            background-color: #EF4444;
+            border-radius: 6px;
+            transform: rotate(-35deg);
+        }
+
+        /* 美化捲軸（用於學習紀錄頁） */
+        .nice-scroll::-webkit-scrollbar {
+            width: 8px;
+        }
+        .nice-scroll::-webkit-scrollbar-track {
+            background: #FEF3C7;
+            border-radius: 8px;
+        }
+        .nice-scroll::-webkit-scrollbar-thumb {
+            background: #F59E0B;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body class="text-amber-950">
+
+    <!-- 真正滿版外殼 -->
+    <div class="app-shell">
+
+        <!-- ================= 畫面 1：滿版開始畫面 ================= -->
+        <section id="startScreen" class="w-full h-full flex flex-col justify-between p-4 sm:p-6 lg:p-8 overflow-y-auto nice-scroll">
+            <!-- 頂部工具列：學習紀錄、音效、全螢幕 -->
+            <div class="flex justify-between items-center gap-2 flex-wrap">
+                <button onclick="openStatsScreen()" class="btn-3d btn-purple text-white rounded-full px-4 py-2 sm:px-5 sm:py-2.5 flex items-center gap-2 text-base sm:text-xl font-black cursor-pointer">
+                    <span>📊</span>
+                    <span>學習紀錄</span>
+                </button>
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <button onclick="toggleSound()" class="soundToggleBtn bg-white/95 hover:bg-white border-3 border-amber-300 rounded-full px-3.5 py-2 sm:px-5 sm:py-2.5 shadow-md flex items-center gap-1.5 text-base sm:text-lg font-black text-amber-800 cursor-pointer">
+                        <span class="soundIcon text-xl sm:text-2xl">🔊</span>
+                        <span class="soundText hidden sm:inline">音效開</span>
+                    </button>
+                    <button onclick="toggleFullScreen()" class="fsToggleBtn bg-white/95 hover:bg-white border-3 border-sky-300 rounded-full px-3.5 py-2 sm:px-5 sm:py-2.5 shadow-md flex items-center gap-1.5 text-base sm:text-lg font-black text-sky-700 cursor-pointer">
+                        <span class="text-xl sm:text-2xl">⛶</span>
+                        <span class="fsText hidden sm:inline">全螢幕</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 中央主內容區 -->
+            <div class="flex-1 flex flex-col items-center justify-center w-full max-w-5xl mx-auto text-center gap-3 sm:gap-5 my-2">
+                <div class="flex items-center justify-center gap-3">
+                    <div class="text-6xl sm:text-7xl lg:text-8xl animate-float">🐻🌟</div>
+                    <div class="text-left">
+                        <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black text-amber-600 tracking-wide">
+                            小熊摘星星
+                        </h1>
+                        <p class="mt-1 inline-block text-sm sm:text-xl font-bold text-amber-800 bg-amber-200/80 px-4 py-1 rounded-full">
+                            智慧加減法心算大冒險
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 1. 練習模式選擇 -->
+                <div class="w-full">
+                    <p class="text-sm sm:text-lg font-black text-amber-900/75 mb-2">1. 選擇練習模式</p>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4">
+                        <button onclick="selectMode('smart')" id="mode-smart" class="btn-3d btn-white btn-selected rounded-3xl py-3 sm:py-5 px-2 font-black text-lg sm:text-2xl text-gray-700 cursor-pointer">
+                            🌟 智慧混練<br><span class="text-xs sm:text-sm font-bold opacity-80">針對弱點強化</span>
+                        </button>
+                        <button onclick="selectMode('wrong')" id="mode-wrong" class="btn-3d btn-white rounded-3xl py-3 sm:py-5 px-2 font-black text-lg sm:text-2xl text-rose-600 cursor-pointer">
+                            📕 錯題特訓<br><span class="text-xs sm:text-sm font-bold opacity-80">專攻錯題本</span>
+                        </button>
+                        <button onclick="selectMode('add')" id="mode-add" class="btn-3d btn-white rounded-3xl py-3 sm:py-5 px-2 font-black text-lg sm:text-2xl text-gray-700 cursor-pointer">
+                            ➕ 加法練習<br><span class="text-xs sm:text-sm font-bold opacity-80">0~10 最大 10</span>
+                        </button>
+                        <button onclick="selectMode('sub')" id="mode-sub" class="btn-3d btn-white rounded-3xl py-3 sm:py-5 px-2 font-black text-lg sm:text-2xl text-gray-700 cursor-pointer">
+                            ➖ 減法練習<br><span class="text-xs sm:text-sm font-bold opacity-80">0~10 最小 0</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 2. 回合題數選擇 -->
+                <div class="w-full">
+                    <p class="text-sm sm:text-lg font-black text-amber-900/75 mb-2">2. 這次要挑戰幾題？</p>
+                    <div class="grid grid-cols-3 gap-3 sm:gap-5">
+                        <button onclick="selectCount(5)" id="count-5" class="btn-3d btn-white rounded-3xl py-3 sm:py-5 font-black text-xl sm:text-3xl text-gray-700 cursor-pointer">
+                            5 題
+                        </button>
+                        <button onclick="selectCount(10)" id="count-10" class="btn-3d btn-white btn-selected rounded-3xl py-3 sm:py-5 font-black text-xl sm:text-3xl text-gray-700 cursor-pointer">
+                            10 題
+                        </button>
+                        <button onclick="selectCount(15)" id="count-15" class="btn-3d btn-white rounded-3xl py-3 sm:py-5 font-black text-xl sm:text-3xl text-gray-700 cursor-pointer">
+                            15 題
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 底部超大開始按鈕 -->
+            <div class="w-full max-w-5xl mx-auto pt-2">
+                <button onclick="startGame()" class="btn-3d btn-orange w-full py-4 sm:py-6 rounded-[2rem] text-white font-black text-2xl sm:text-4xl tracking-wider cursor-pointer flex items-center justify-center gap-3">
+                    <span>🚀</span> 開始挑戰！
+                </button>
+            </div>
+        </section>
+
+        <!-- ================= 畫面 2：滿版答題畫面 ================= -->
+        <section id="quizScreen" class="hidden w-full h-full flex-col overflow-hidden">
+            <!-- 頂部狀態列 -->
+            <header class="w-full bg-amber-100/95 px-3 sm:px-5 py-2 sm:py-3 border-b-4 border-amber-300 flex-shrink-0">
+                <div class="flex items-center justify-between gap-2 mb-1.5 flex-wrap">
+                    <div class="flex items-center gap-2 sm:gap-3">
+                        <button onclick="confirmHome()" class="btn-3d bg-white hover:bg-amber-50 text-amber-800 text-sm sm:text-lg font-black px-3 py-1.5 sm:px-4 sm:py-2 rounded-2xl border-2 border-amber-300 cursor-pointer">
+                            🏠 首頁
+                        </button>
+                        <span id="progressText" class="text-base sm:text-2xl font-black text-amber-900">第 1 / 10 題</span>
+                        <span id="comboBadge" class="hidden bg-orange-500 text-white text-xs sm:text-lg font-black px-2.5 py-0.5 sm:py-1 rounded-full animate-bounce-in shadow">
+                            🔥 連對 2
+                        </span>
+                    </div>
+
+                    <div class="flex items-center gap-2 sm:gap-2.5">
+                        <!-- 溫和計時器：本題經過時間 & 本回合總時間 -->
+                        <div class="bg-sky-50 border-2 border-sky-300 rounded-full px-3 py-1 sm:px-4 sm:py-1.5 flex items-center gap-2 shadow-sm">
+                            <span class="text-sm sm:text-lg font-black text-sky-700" title="本題經過時間">
+                                ⏱ <span id="questionTimerText">0.0 秒</span>
+                            </span>
+                            <span class="text-sky-300 hidden sm:inline">|</span>
+                            <span class="text-xs sm:text-base font-bold text-sky-600 hidden sm:inline" title="本回合總時間">
+                                總計 <span id="totalTimerText">00:00</span>
+                            </span>
+                        </div>
+
+                        <!-- 星星數 -->
+                        <div class="bg-white px-3 py-1 sm:px-4 sm:py-1.5 rounded-full border-2 border-amber-400 flex items-center gap-1 shadow-sm">
+                            <span class="text-lg sm:text-2xl">⭐</span>
+                            <span id="starCount" class="font-black text-amber-600 text-lg sm:text-2xl">0</span>
+                        </div>
+                        <!-- 音效開關 -->
+                        <button onclick="toggleSound()" class="soundToggleBtn bg-white border-2 border-amber-300 rounded-full w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center shadow-sm cursor-pointer">
+                            <span class="soundIcon text-lg sm:text-xl">🔊</span>
+                        </button>
+                        <!-- 全螢幕切換 -->
+                        <button onclick="toggleFullScreen()" class="fsToggleBtn bg-white border-2 border-sky-300 rounded-full w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center shadow-sm cursor-pointer text-sky-700 font-black text-lg sm:text-xl">
+                            ⛶
+                        </button>
+                    </div>
+                </div>
+                <!-- 超明顯進度條 -->
+                <div class="w-full h-3 bg-white rounded-full overflow-hidden border-2 border-amber-300">
+                    <div id="progressBar" class="h-full bg-gradient-to-r from-amber-400 to-orange-500 rounded-full transition-all duration-300" style="width: 10%;"></div>
+                </div>
+            </header>
+
+            <!-- 主要互動區 -->
+            <div class="quiz-body-layout flex-1 flex flex-col w-full overflow-hidden">
+                <!-- 題目與提示區 -->
+                <div class="quiz-left-pane flex-1 flex flex-col items-center justify-center p-2.5 sm:p-4 gap-2.5 sm:gap-3 overflow-hidden">
+                    <!-- 超大題目卡片 -->
+                    <div id="questionCard" class="w-full flex-1 bg-sky-50 border-4 sm:border-[6px] border-sky-200 rounded-[2rem] flex flex-col items-center justify-center p-3 sm:p-5 shadow-inner relative">
+                        <!-- 智慧弱點加強小標籤 -->
+                        <div id="boostBadge" class="hidden absolute top-3 sm:top-4 left-1/2 -translate-x-1/2 bg-rose-100 border-2 border-rose-300 text-rose-700 px-3.5 py-1 rounded-full text-sm sm:text-lg font-black flex items-center gap-1.5 shadow-sm whitespace-nowrap animate-badge-in">
+                            💪 加油題
+                        </div>
+
+                        <div id="questionText" class="math-display font-black text-slate-800 tracking-wider flex items-center justify-center gap-2 sm:gap-4 mt-4 sm:mt-6">
+                            <span>3</span>
+                            <span class="text-orange-500">+</span>
+                            <span>4</span>
+                            <span class="text-gray-400">=</span>
+                            <span id="answerSlot" class="answer-slot inline-flex items-center justify-center bg-white border-4 border-dashed border-sky-400 rounded-3xl text-sky-600">?</span>
+                        </div>
+
+                        <!-- 溫柔回饋語 -->
+                        <div id="feedbackBox" class="mt-2 sm:mt-4 min-h-[2.4rem] sm:min-h-[3rem] text-center font-black text-xl sm:text-3xl flex items-center justify-center"></div>
+                    </div>
+
+                    <!-- 數數看提示 & 下一題按鈕 -->
+                    <div class="w-full flex flex-col items-center flex-shrink-0">
+                        <div class="flex items-center gap-3 w-full justify-center">
+                            <button id="hintBtn" onclick="toggleHint()" class="btn-3d bg-amber-100 hover:bg-amber-200 border-3 border-amber-400 text-amber-900 font-black text-base sm:text-xl px-5 py-2 sm:px-7 sm:py-3 rounded-full cursor-pointer flex items-center gap-1.5 shadow">
+                                <span>💡</span> 數數看提示
+                            </button>
+                            <button id="nextBtn" onclick="nextQuestion()" class="hidden btn-3d btn-green px-7 py-2 sm:px-10 sm:py-3 rounded-full text-white font-black text-lg sm:text-2xl tracking-wider cursor-pointer flex items-center justify-center gap-2 animate-bounce-in">
+                                <span id="nextBtnText">下一題</span> <span>➡️</span>
+                            </button>
+                        </div>
+
+                        <div id="hintVisual" class="hidden w-full mt-2 bg-white border-3 border-amber-300 rounded-3xl p-2.5 sm:p-3.5 flex flex-wrap items-center justify-center gap-1.5 sm:gap-2.5 min-h-[64px] shadow-sm">
+                            <!-- 動態生成蘋果圖示 -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 超大數字答題鍵盤 (0 ~ 10) -->
+                <div class="quiz-right-pane flex-1 bg-amber-50/90 border-t-4 border-amber-200 p-2 sm:p-3.5 flex flex-col">
+                    <div id="keypad" class="w-full h-full grid grid-cols-4 grid-rows-3 gap-2 sm:gap-3.5">
+                        <button onclick="submitAnswer(0)" class="btn-3d btn-white rounded-3xl text-4xl sm:text-6xl font-black text-slate-700 cursor-pointer flex items-center justify-center">0</button>
+                        <button onclick="submitAnswer(1)" class="btn-3d btn-white rounded-3xl text-4xl sm:text-6xl font-black text-slate-700 cursor-pointer flex items-center justify-center">1</button>
+                        <button onclick="submitAnswer(2)" class="btn-3d btn-white rounded-3xl text-4xl sm:text-6xl font-black text-slate-700 cursor-pointer flex items-center justify-center">2</button>
+                        <button onclick="submitAnswer(3)" class="btn-3d btn-white rounded-3xl text-4xl sm:text-6xl font-black text-slate-700 cursor-pointer flex items-center justify-center">3</button>
+                        <button onclick="submitAnswer(4)" class="btn-3d btn-white rounded-3xl text-4xl sm:text-6xl font-black text-slate-700 cursor-pointer flex items-center justify-center">4</button>
+                        <button onclick="submitAnswer(5)" class="btn-3d btn-white rounded-3xl text-4xl sm:text-6xl font-black text-slate-700 cursor-pointer flex items-center justify-center">5</button>
+                        <button onclick="submitAnswer(6)" class="btn-3d btn-white rounded-3xl text-4xl sm:text-6xl font-black text-slate-700 cursor-pointer flex items-center justify-center">6</button>
+                        <button onclick="submitAnswer(7)" class="btn-3d btn-white rounded-3xl text-4xl sm:text-6xl font-black text-slate-700 cursor-pointer flex items-center justify-center">7</button>
+                        <button onclick="submitAnswer(8)" class="btn-3d btn-white rounded-3xl text-4xl sm:text-6xl font-black text-slate-700 cursor-pointer flex items-center justify-center">8</button>
+                        <button onclick="submitAnswer(9)" class="btn-3d btn-white rounded-3xl text-4xl sm:text-6xl font-black text-slate-700 cursor-pointer flex items-center justify-center">9</button>
+                        <button onclick="submitAnswer(10)" class="btn-3d btn-white col-span-2 rounded-3xl text-4xl sm:text-6xl font-black text-amber-600 cursor-pointer flex items-center justify-center">10</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= 畫面 3：滿版結算畫面 ================= -->
+        <section id="resultScreen" class="hidden w-full h-full flex-col justify-between p-4 sm:p-6 lg:p-8 overflow-y-auto nice-scroll">
+            <div class="flex-1 flex flex-col items-center justify-center text-center w-full max-w-5xl mx-auto">
+                <div id="resultTrophy" class="text-7xl sm:text-8xl mb-1 animate-bounce-in">🏆</div>
+                <h2 id="resultTitle" class="text-3xl sm:text-5xl font-black text-amber-600 mb-1">
+                    挑戰成功！
+                </h2>
+                <p id="resultSubtitle" class="text-base sm:text-2xl font-bold text-gray-600 mb-2">
+                    你收集了好多閃亮亮的星星！
+                </p>
+                <div id="newRecordBadge" class="hidden mb-2 bg-gradient-to-r from-amber-400 to-orange-500 text-white font-black text-sm sm:text-lg px-4 py-1 rounded-full shadow animate-bounce-in">
+                    🎉 破紀錄囉！速度比以前更快了！
+                </div>
+
+                <div id="resultStars" class="text-5xl sm:text-6xl tracking-widest mb-4">
+                    ⭐⭐⭐
+                </div>
+
+                <!-- 成績統計卡 (4欄) -->
+                <div class="w-full grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-4">
+                    <div class="bg-amber-50 border-3 border-amber-300 rounded-3xl p-3 sm:p-4 shadow-sm">
+                        <div class="text-xs sm:text-base font-bold text-amber-800">一次答對</div>
+                        <div id="scoreText" class="text-2xl sm:text-4xl font-black text-amber-600 mt-1">8 / 10</div>
+                    </div>
+                    <div class="bg-orange-50 border-3 border-orange-300 rounded-3xl p-3 sm:p-4 shadow-sm">
+                        <div class="text-xs sm:text-base font-bold text-orange-800">獲得星星</div>
+                        <div id="totalStarsText" class="text-2xl sm:text-4xl font-black text-orange-500 mt-1">8 ⭐</div>
+                    </div>
+                    <div class="bg-sky-50 border-3 border-sky-300 rounded-3xl p-3 sm:p-4 shadow-sm">
+                        <div class="text-xs sm:text-base font-bold text-sky-800">平均每題</div>
+                        <div id="avgTimeResultText" class="text-2xl sm:text-4xl font-black text-sky-600 mt-1">3.2 秒</div>
+                    </div>
+                    <div class="bg-emerald-50 border-3 border-emerald-300 rounded-3xl p-3 sm:p-4 shadow-sm">
+                        <div class="text-xs sm:text-base font-bold text-emerald-800">本回合總計</div>
+                        <div id="roundTotalTimeText" class="text-2xl sm:text-4xl font-black text-emerald-600 mt-1">32 秒</div>
+                    </div>
+                </div>
+
+                <!-- 進步最多的地方 -->
+                <div id="progressHighlightBox" class="hidden w-full bg-emerald-50 border-3 border-emerald-200 rounded-3xl p-3 sm:p-4 mb-3 text-left">
+                    <p class="text-sm sm:text-lg font-black text-emerald-800 flex items-center gap-2">
+                        <span>🌟</span> <span id="progressHighlightText">做得很好，繼續保持！</span>
+                    </p>
+                </div>
+
+                <!-- 本回合需要多練習的題目 -->
+                <div id="reviewSection" class="hidden w-full bg-rose-50 border-3 border-rose-200 rounded-3xl p-3 sm:p-5 mb-4 text-left">
+                    <p class="text-base sm:text-xl font-black text-rose-700 mb-2 flex items-center gap-2">
+                        <span>📝</span> 本回合需要多練習的題目：
+                    </p>
+                    <div id="wrongList" class="flex flex-wrap gap-2.5"></div>
+                </div>
+            </div>
+
+            <!-- 底部按鈕 -->
+            <div class="w-full max-w-5xl mx-auto grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+                <button onclick="startWeakQuickPractice()" class="btn-3d btn-rose py-4 sm:py-5 rounded-3xl text-white font-black text-xl sm:text-2xl cursor-pointer">
+                    📕 針對錯題特訓
+                </button>
+                <button onclick="startGame()" class="btn-3d btn-orange py-4 sm:py-5 rounded-3xl text-white font-black text-xl sm:text-2xl cursor-pointer">
+                    🔄 再玩一回合
+                </button>
+                <div class="flex gap-3">
+                    <button onclick="openStatsScreen('wrong')" class="btn-3d btn-purple flex-1 py-4 sm:py-5 rounded-3xl text-white font-black text-lg sm:text-xl cursor-pointer">
+                        📕 查看錯題本
+                    </button>
+                    <button onclick="goHome()" class="btn-3d btn-blue flex-1 py-4 sm:py-5 rounded-3xl text-white font-black text-lg sm:text-xl cursor-pointer">
+                        🏠 首頁
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= 畫面 4：學習紀錄與成長歷程 ================= -->
+        <section id="statsScreen" class="hidden w-full h-full flex-col bg-amber-50/90 overflow-hidden">
+            <!-- 頂部列 -->
+            <header class="w-full bg-white border-b-4 border-amber-300 px-4 sm:px-6 py-3 flex items-center justify-between flex-wrap gap-2 flex-shrink-0">
+                <div class="flex items-center gap-3">
+                    <button onclick="goHome()" class="btn-3d bg-amber-100 hover:bg-amber-200 border-2 border-amber-300 text-amber-900 font-black px-4 py-2 rounded-2xl text-base sm:text-lg cursor-pointer">
+                        ⬅️ 返回首頁
+                    </button>
+                    <h2 class="text-xl sm:text-3xl font-black text-amber-700">📊 學習紀錄與成長歷程</h2>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="switchStatsTab('overview')" id="tabBtnOverview" class="btn-3d btn-selected bg-white border-2 border-amber-300 text-amber-900 font-black px-4 py-2 rounded-2xl text-sm sm:text-lg cursor-pointer">
+                        📈 成長總覽
+                    </button>
+                    <button onclick="switchStatsTab('wrong')" id="tabBtnWrong" class="btn-3d bg-white border-2 border-rose-300 text-rose-700 font-black px-4 py-2 rounded-2xl text-sm sm:text-lg cursor-pointer">
+                        📕 錯題本 (<span id="wrongTabBadge">0</span>)
+                    </button>
+                    <button onclick="openClearModal()" class="btn-3d bg-rose-50 hover:bg-rose-100 border-2 border-rose-300 text-rose-600 font-bold px-3.5 py-2 rounded-2xl text-sm sm:text-base cursor-pointer">
+                        🗑️ 清除全部
+                    </button>
+                </div>
+            </header>
+
+            <!-- 內容捲動區 -->
+            <div class="flex-1 overflow-y-auto nice-scroll p-4 sm:p-6">
+                <!-- 分頁 1：成長總覽 -->
+                <div id="statsOverviewTab">
+                    <div id="statsEmpty" class="hidden w-full h-full flex flex-col items-center justify-center text-center py-12">
+                        <div class="text-7xl mb-4">🌱</div>
+                        <h3 class="text-2xl sm:text-3xl font-black text-amber-800 mb-2">目前還沒有練習紀錄喔！</h3>
+                        <p class="text-lg font-bold text-gray-500 mb-6">先完成一回合心算挑戰，這裡就會自動記錄孩子的成長歷程。</p>
+                        <button onclick="goHome()" class="btn-3d btn-orange text-white font-black text-2xl px-8 py-4 rounded-3xl cursor-pointer">
+                            🚀 馬上去挑戰
+                        </button>
+                    </div>
+
+                    <div id="statsContent" class="max-w-6xl mx-auto space-y-5">
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+                            <div class="bg-white border-3 border-amber-200 rounded-3xl p-4 text-center shadow-sm">
+                                <div class="text-sm font-bold text-gray-500">累積挑戰回合</div>
+                                <div id="statTotalRounds" class="text-3xl font-black text-amber-600 mt-1">0 回合</div>
+                            </div>
+                            <div class="bg-white border-3 border-sky-200 rounded-3xl p-4 text-center shadow-sm">
+                                <div class="text-sm font-bold text-gray-500">累積作答題數</div>
+                                <div id="statTotalAttempts" class="text-3xl font-black text-sky-600 mt-1">0 題</div>
+                            </div>
+                            <div class="bg-white border-3 border-emerald-200 rounded-3xl p-4 text-center shadow-sm">
+                                <div class="text-sm font-bold text-gray-500">整體一次答對率</div>
+                                <div id="statOverallAcc" class="text-3xl font-black text-emerald-600 mt-1">0%</div>
+                            </div>
+                            <div class="bg-white border-3 border-purple-200 rounded-3xl p-4 text-center shadow-sm">
+                                <div class="text-sm font-bold text-gray-500">歷史最佳平均秒數</div>
+                                <div id="statBestAvg" class="text-3xl font-black text-purple-600 mt-1">-</div>
+                            </div>
+                        </div>
+
+                        <!-- 加法 vs 減法 對比 -->
+                        <div class="bg-white border-3 border-amber-200 rounded-3xl p-4 sm:p-5 shadow-sm">
+                            <h3 class="text-lg sm:text-2xl font-black text-amber-900 mb-3">⚖️ 加法 vs 減法 表現對比</h3>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div class="bg-orange-50 border-2 border-orange-200 rounded-2xl p-4">
+                                    <div class="flex justify-between items-center mb-2">
+                                        <span class="text-xl font-black text-orange-700">➕ 加法</span>
+                                        <span id="statAddCount" class="text-sm font-bold text-orange-600">0 題</span>
+                                    </div>
+                                    <div class="flex justify-between text-base font-bold text-gray-700 mb-1">
+                                        <span>正確率</span>
+                                        <span id="statAddAcc" class="font-black text-orange-600">-</span>
+                                    </div>
+                                    <div class="w-full h-3 bg-white rounded-full overflow-hidden mb-3 border border-orange-200">
+                                        <div id="statAddAccBar" class="h-full bg-orange-400 rounded-full" style="width: 0%"></div>
+                                    </div>
+                                    <div class="flex justify-between text-base font-bold text-gray-700">
+                                        <span>平均每題</span>
+                                        <span id="statAddTime" class="font-black text-orange-600">-</span>
+                                    </div>
+                                </div>
+                                <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-4">
+                                    <div class="flex justify-between items-center mb-2">
+                                        <span class="text-xl font-black text-sky-700">➖ 減法</span>
+                                        <span id="statSubCount" class="text-sm font-bold text-sky-600">0 題</span>
+                                    </div>
+                                    <div class="flex justify-between text-base font-bold text-gray-700 mb-1">
+                                        <span>正確率</span>
+                                        <span id="statSubAcc" class="font-black text-sky-600">-</span>
+                                    </div>
+                                    <div class="w-full h-3 bg-white rounded-full overflow-hidden mb-3 border border-sky-200">
+                                        <div id="statSubAccBar" class="h-full bg-sky-400 rounded-full" style="width: 0%"></div>
+                                    </div>
+                                    <div class="flex justify-between text-base font-bold text-gray-700">
+                                        <span>平均每題</span>
+                                        <span id="statSubTime" class="font-black text-sky-600">-</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 最需要加強的 Top 5 題目與數字 -->
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                            <div class="bg-rose-50 border-3 border-rose-200 rounded-3xl p-4 sm:p-5 shadow-sm">
+                                <h3 class="text-lg sm:text-xl font-black text-rose-800 mb-3">💪 最需要加強的 Top 5 題目</h3>
+                                <div id="topWeakQuestionsList" class="space-y-2">
+                                    <!-- 動態填入 -->
+                                </div>
+                            </div>
+                            <div class="bg-amber-50 border-3 border-amber-300 rounded-3xl p-4 sm:p-5 shadow-sm">
+                                <h3 class="text-lg sm:text-xl font-black text-amber-900 mb-3">🔢 數字 0～10 熟練度一覽</h3>
+                                <div id="digitMasteryGrid" class="grid grid-cols-4 sm:grid-cols-6 gap-2">
+                                    <!-- 動態填入 0~10 -->
+                                </div>
+                                <p class="text-xs font-bold text-gray-500 mt-3 flex flex-wrap gap-3">
+                                    <span><span class="inline-block w-3 h-3 rounded-full bg-rose-400 mr-1"></span>待加強</span>
+                                    <span><span class="inline-block w-3 h-3 rounded-full bg-amber-400 mr-1"></span>練習中</span>
+                                    <span><span class="inline-block w-3 h-3 rounded-full bg-emerald-400 mr-1"></span>熟練</span>
+                                    <span><span class="inline-block w-3 h-3 rounded-full bg-gray-300 mr-1"></span>尚未練習</span>
+                                </p>
+                            </div>
+                        </div>
+                    <!-- 歷史回合趨勢長條圖 -->
+                    <div class="bg-white border-3 border-sky-200 rounded-3xl p-4 sm:p-5 shadow-sm">
+                        <h3 class="text-lg sm:text-2xl font-black text-sky-900 mb-1">📈 最近回合趨勢</h3>
+                        <p class="text-xs sm:text-sm font-bold text-gray-500 mb-4">顯示最近 10 次挑戰的「平均每題秒數」與「一次答對率」；長條越矮代表算得越快，綠色代表答對 90% 以上，黃色 70% 以上，紅色未滿 70%</p>
+                        <div id="trendChart" class="w-full h-44 flex items-end justify-around gap-2 pt-6 pb-2 border-b-2 border-gray-200">
+                            <!-- 動態生成長條圖 -->
+                        </div>
+                    </div>
+
+                    <!-- 最近回合詳細紀錄表 -->
+                    <div class="bg-white border-3 border-gray-200 rounded-3xl p-4 sm:p-5 shadow-sm overflow-x-auto">
+                        <h3 class="text-lg sm:text-xl font-black text-gray-800 mb-3">🕒 最近練習紀錄明細</h3>
+                        <table class="w-full text-left border-collapse min-w-[520px]">
+                            <thead>
+                                <tr class="border-b-2 border-gray-200 text-sm text-gray-500">
+                                    <th class="py-2 px-2">日期時間</th>
+                                    <th class="py-2 px-2">模式</th>
+                                    <th class="py-2 px-2">題數</th>
+                                    <th class="py-2 px-2">答對率</th>
+                                    <th class="py-2 px-2">總耗時</th>
+                                    <th class="py-2 px-2">平均每題</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recentSessionsBody" class="text-sm sm:text-base font-bold text-gray-700">
+                                <!-- 動態填入 -->
+                            </tbody>
+                        </table>
+                    </div>
+                    </div>
+                </div>
+
+                <!-- 分頁 2：專屬錯題本 -->
+                <div id="statsWrongTab" class="hidden max-w-5xl mx-auto space-y-4">
+                    <div class="bg-white border-3 border-rose-200 rounded-3xl p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-3">
+                        <div>
+                            <h3 class="text-xl sm:text-2xl font-black text-rose-700">📕 專屬錯題本</h3>
+                            <p class="text-sm sm:text-base font-bold text-gray-500">答錯的題目會立刻記在這裡，之後連續 3 次一次答對就會自動移除。</p>
+                        </div>
+                        <div class="flex gap-2.5 w-full sm:w-auto">
+                            <button onclick="startWeakQuickPractice()" id="btnTrainWrongBook" class="btn-3d btn-rose flex-1 sm:flex-none text-white font-black px-5 py-3 rounded-2xl text-base sm:text-lg cursor-pointer">
+                                🚀 針對錯題特訓
+                            </button>
+                            <button onclick="openClearWrongModal()" class="btn-3d bg-gray-100 hover:bg-gray-200 border-2 border-gray-300 text-gray-700 font-bold px-4 py-3 rounded-2xl text-sm sm:text-base cursor-pointer">
+                                清空錯題本
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="wrongBookEmpty" class="hidden bg-white border-3 border-emerald-200 rounded-3xl p-10 text-center shadow-sm">
+                        <div class="text-6xl mb-3">🎉</div>
+                        <h4 class="text-2xl font-black text-emerald-700 mb-1">太棒了！錯題本目前是空的！</h4>
+                        <p class="text-base font-bold text-gray-500">沒有答錯過的題目，繼續保持喔！</p>
+                    </div>
+
+                    <div id="wrongBookList" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <!-- 動態生成錯題卡 -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- 答題中返回首頁的確認彈窗 -->
+    <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-[2.5rem] p-7 max-w-md w-full text-center shadow-2xl border-4 border-amber-300 animate-bounce-in">
+            <div class="text-6xl mb-2">🐻</div>
+            <h3 class="text-2xl font-black text-amber-700 mb-2">要先休息、回首頁嗎？</h3>
+            <p class="text-base font-bold text-gray-600 mb-6">這回合的成績不會留下紀錄，但答錯的題目已經記在錯題本囉！</p>
+            <div class="flex gap-4">
+                <button onclick="closeConfirmModal()" class="btn-3d btn-orange flex-1 py-3.5 rounded-2xl font-black text-lg text-white cursor-pointer">
+                    繼續挑戰
+                </button>
+                <button onclick="goHome()" class="btn-3d btn-white flex-1 py-3.5 rounded-2xl font-black text-lg text-gray-700 cursor-pointer">
+                    回首頁
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 可愛訊息提示彈窗（如錯題本為空） -->
+    <div id="infoModal" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-[2.5rem] p-7 max-w-md w-full text-center shadow-2xl border-4 border-emerald-300 animate-bounce-in">
+            <div class="text-6xl mb-2">🎉</div>
+            <h3 id="infoModalTitle" class="text-2xl font-black text-emerald-700 mb-2">錯題本是空的喔！</h3>
+            <p id="infoModalBody" class="text-base font-bold text-gray-600 mb-6">太棒了，目前沒有需要重練的錯題！要改玩「智慧混練」嗎？</p>
+            <div class="flex gap-3">
+                <button onclick="closeInfoModal()" class="btn-3d btn-white flex-1 py-3 rounded-2xl font-black text-lg text-gray-700 cursor-pointer">
+                    我知道了
+                </button>
+                <button onclick="closeInfoModal(); selectMode('smart'); startGame();" class="btn-3d btn-orange flex-1 py-3 rounded-2xl font-black text-lg text-white cursor-pointer">
+                    玩智慧混練
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 自訂二次確認清空錯題本彈窗 -->
+    <div id="clearWrongModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-[2.5rem] p-7 max-w-md w-full text-center shadow-2xl border-4 border-rose-300 animate-bounce-in">
+            <div class="text-6xl mb-2">📕</div>
+            <h3 class="text-2xl font-black text-rose-700 mb-2">確定要清空錯題本？</h3>
+            <p class="text-base font-bold text-gray-500 mb-6">只會清除錯題本清單，歷史回合的成長趨勢仍會保留。</p>
+            <div class="flex gap-4">
+                <button onclick="closeClearWrongModal()" class="btn-3d btn-white flex-1 py-3.5 rounded-2xl font-black text-lg text-gray-700 cursor-pointer">
+                    先不要
+                </button>
+                <button onclick="clearWrongBookOnly()" class="btn-3d btn-rose flex-1 py-3.5 rounded-2xl font-black text-lg text-white cursor-pointer">
+                    確定清空
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 自訂二次確認清除紀錄彈窗 -->
+    <div id="clearModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-[2.5rem] p-7 max-w-md w-full text-center shadow-2xl border-4 border-rose-300 animate-bounce-in">
+            <div class="text-6xl mb-2">⚠️</div>
+            <h3 class="text-2xl font-black text-rose-700 mb-2">確定要清除所有學習紀錄？</h3>
+            <p class="text-base font-bold text-gray-500 mb-6">清除後就無法恢復囉！包含所有回合歷史與熟練度統計。</p>
+            <div class="flex gap-4">
+                <button onclick="closeClearModal()" class="btn-3d btn-white flex-1 py-3.5 rounded-2xl font-black text-lg text-gray-700 cursor-pointer">
+                    先不要
+                </button>
+                <button onclick="clearAllHistory()" class="btn-3d btn-rose flex-1 py-3.5 rounded-2xl font-black text-lg text-white cursor-pointer">
+                    確定清除
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ================= LocalStorage 持久化資料結構 =================
+        const STORAGE_KEY = 'bearStarMathHistory_v3';
+
+        function getDefaultStore() {
+            return {
+                sessions: [],       // 每回合紀錄
+                questionStats: {},  // key: "3+5" or "10-4" -> { a, b, op, attempts, firstCorrect, wrongCount, totalTimeMs }
+                wrongBook: {},      // 專屬錯題本 key: "10-3" -> { a, b, op, answer, wrongCount, wrongAnswers: [], lastWrongAt, streak }
+                digitStats: {},     // key: "0".."10" -> { attempts, firstCorrect, wrongCount, totalTimeMs }
+                opStats: {
+                    add: { attempts: 0, firstCorrect: 0, wrongCount: 0, totalTimeMs: 0 },
+                    sub: { attempts: 0, firstCorrect: 0, wrongCount: 0, totalTimeMs: 0 }
+                }
+            };
+        }
+
+        function loadStore() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return getDefaultStore();
+                const parsed = JSON.parse(raw);
+                return Object.assign(getDefaultStore(), parsed);
+            } catch (e) {
+                return getDefaultStore();
+            }
+        }
+
+        function saveStore(store) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+            } catch (e) {
+                console.warn('無法儲存紀錄:', e);
+            }
+        }
+
+        // ================= 狀態變數 =================
+        let gameMode = 'smart'; // 'smart', 'wrong', 'add', 'sub'
+        let totalQuestions = 10;
+        let currentIndex = 0;
+        let questions = [];
+        let roundResults = []; // 儲存本回合每題結果
+        let starsEarned = 0;
+        let comboCount = 0;
+        let wrongQuestions = [];
+        let hasWrongOnCurrent = false;
+        let wrongCountOnCurrent = 0;
+        let wrongAnswersOnCurrent = []; // 本題按錯過的數字
+        let isAnswered = false;
+        let soundEnabled = true;
+        let hintVisible = false;
+        let audioCtx = null;
+
+        // 計時器相關
+        let timerInterval = null;
+        let pausedAtMs = 0;
+        let questionStartMs = 0;
+
+        // ================= 全螢幕模式切換 =================
+        function toggleFullScreen() {
+            playTone('click');
+            const docEl = document.documentElement;
+            const isFS = document.fullscreenElement || document.webkitFullscreenElement;
+            if (!isFS) {
+                if (docEl.requestFullscreen) docEl.requestFullscreen().catch(() => {});
+                else if (docEl.webkitRequestFullscreen) docEl.webkitRequestFullscreen();
+            } else {
+                if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+                else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+            }
+        }
+
+        function updateFullscreenButtons() {
+            const isFS = !!(document.fullscreenElement || document.webkitFullscreenElement);
+            document.querySelectorAll('.fsText').forEach(el => {
+                el.textContent = isFS ? '離開全螢幕' : '全螢幕';
+            });
+        }
+        document.addEventListener('fullscreenchange', updateFullscreenButtons);
+        document.addEventListener('webkitfullscreenchange', updateFullscreenButtons);
+
+        // 瀏覽器不支援全螢幕時，直接隱藏按鈕，避免按了沒反應
+        if (!(document.fullscreenEnabled || document.webkitFullscreenEnabled)) {
+            document.querySelectorAll('.fsToggleBtn').forEach(el => { el.style.display = 'none'; });
+        }
+
+        // ================= Web Audio API 溫柔音效 =================
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            // iPad 切換 App 後狀態會變成 'interrupted'，也需要喚醒
+            if (audioCtx.state !== 'running') {
+                audioCtx.resume().catch(() => {});
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.querySelectorAll('.soundIcon').forEach(el => el.textContent = soundEnabled ? '🔊' : '🔇');
+            document.querySelectorAll('.soundText').forEach(el => el.textContent = soundEnabled ? '音效開' : '靜音');
+        }
+
+        function playTone(type) {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                const now = audioCtx.currentTime;
+                if (type === 'correct') {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, now);
+                    osc.frequency.setValueAtTime(659.25, now + 0.08);
+                    osc.frequency.setValueAtTime(783.99, now + 0.16);
+                    gain.gain.setValueAtTime(0.24, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.45);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.45);
+                } else if (type === 'wrong') {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(240, now);
+                    osc.frequency.linearRampToValueAtTime(190, now + 0.22);
+                    gain.gain.setValueAtTime(0.18, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.28);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.28);
+                } else if (type === 'click') {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(440, now);
+                    gain.gain.setValueAtTime(0.09, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.07);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.07);
+                } else if (type === 'win') {
+                    [523.25, 659.25, 783.99, 1046.50].forEach((freq, i) => {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(freq, now + i * 0.11);
+                        gain.gain.setValueAtTime(0.22, now + i * 0.11);
+                        gain.gain.exponentialRampToValueAtTime(0.01, now + i * 0.11 + 0.5);
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start(now + i * 0.11);
+                        osc.stop(now + i * 0.11 + 0.5);
+                    });
+                }
+            } catch (e) {}
+        }
+
+        // ================= 畫面切換與設定 =================
+        function selectMode(mode) {
+            playTone('click');
+            gameMode = mode;
+            ['smart', 'wrong', 'add', 'sub'].forEach(m => {
+                document.getElementById(`mode-${m}`).classList.toggle('btn-selected', m === mode);
+            });
+        }
+
+        function selectCount(count) {
+            playTone('click');
+            totalQuestions = count;
+            [5, 10, 15].forEach(c => {
+                document.getElementById(`count-${c}`).classList.toggle('btn-selected', c === count);
+            });
+        }
+
+        function showScreen(screenId) {
+            ['startScreen', 'quizScreen', 'resultScreen', 'statsScreen'].forEach(id => {
+                const el = document.getElementById(id);
+                if (id === screenId) {
+                    el.classList.remove('hidden');
+                    el.classList.add('flex');
+                } else {
+                    el.classList.add('hidden');
+                    el.classList.remove('flex');
+                }
+            });
+        }
+
+        function confirmHome() {
+            playTone('click');
+            document.getElementById('confirmModal').classList.remove('hidden');
+            cancelPendingKey();
+            pauseTimers();
+        }
+        function closeConfirmModal() {
+            playTone('click');
+            document.getElementById('confirmModal').classList.add('hidden');
+            resumeTimers();
+        }
+        function goHome() {
+            playTone('click');
+            stopTimers();
+            cancelPendingKey();
+            document.getElementById('confirmModal').classList.add('hidden');
+            showScreen('startScreen');
+        }
+        // ================= 智慧弱點強化出題演算法 (0~10 運算元) =================
+        function getAllValidQuestions(filterOp = null) {
+            const pool = [];
+            // 加法：a, b 為 0~10，且 a + b <= 10
+            if (!filterOp || filterOp === 'add') {
+                for (let a = 0; a <= 10; a++) {
+                    for (let b = 0; b <= 10; b++) {
+                        if (a + b <= 10) {
+                            pool.push({ a, b, op: 'add', answer: a + b, key: `${a}+${b}` });
+                        }
+                    }
+                }
+            }
+            // 減法：a, b 為 0~10，且 a - b >= 0
+            if (!filterOp || filterOp === 'sub') {
+                for (let a = 0; a <= 10; a++) {
+                    for (let b = 0; b <= a; b++) {
+                        pool.push({ a, b, op: 'sub', answer: a - b, key: `${a}-${b}` });
+                    }
+                }
+            }
+            return pool;
+        }
+
+        function calculateWeight(q, store, isWrongMode) {
+            const qs = store.questionStats[q.key];
+            const wb = store.wrongBook && store.wrongBook[q.key];
+            if (wb && wb.wrongCount > 0) {
+                return { weight: isWrongMode ? 12.0 : 4.5, boostLabel: '📕 錯題複習' };
+            }
+            if (!qs || qs.attempts === 0) {
+                return { weight: isWrongMode ? 0.5 : 1.8, boostLabel: '' };
+            }
+
+            const errRate = qs.wrongCount / Math.max(1, qs.attempts);
+            const avgSec = (qs.totalTimeMs / Math.max(1, qs.attempts)) / 1000;
+
+            let weight = 1.0;
+            let boostLabel = '';
+
+            if (errRate >= 0.35 || qs.wrongCount >= 2) {
+                weight += isWrongMode ? 6.5 : 3.5;
+                boostLabel = '💪 加油題';
+            } else if (avgSec > 5.0) {
+                weight += isWrongMode ? 4.0 : 2.5;
+                boostLabel = '💪 加油題';
+            } else if (avgSec > 4.0) {
+                weight += isWrongMode ? 2.0 : 1.4;
+                boostLabel = '⭐ 複習小任務';
+            }
+
+            return { weight, boostLabel };
+        }
+
+        function shuffle(arr) {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function generateQuestions() {
+            const store = loadStore();
+            const isWrongMode = (gameMode === 'wrong');
+            const wrongEntries = Object.values(store.wrongBook || {});
+
+            // 若選擇「錯題特訓」模式，優先抽取錯題本內的題目
+            if (isWrongMode && wrongEntries.length > 0) {
+                const list = [];
+                const sorted = [...wrongEntries].sort((a, b) => b.wrongCount - a.wrongCount);
+                for (let i = 0; i < totalQuestions; i++) {
+                    const pick = sorted[i % sorted.length];
+                    list.push({
+                        a: pick.a,
+                        b: pick.b,
+                        op: pick.op,
+                        answer: pick.answer,
+                        key: `${pick.a}${pick.op === 'add' ? '+' : '-'}${pick.b}`,
+                        boostLabel: '📕 錯題複習'
+                    });
+                }
+                // 打亂後逐題挑選，避免同一題連續出現（錯題本只有 1 題時除外）
+                const remaining = shuffle(list);
+                const result = [];
+                while (remaining.length > 0) {
+                    const counts = {};
+                    remaining.forEach(q => { counts[q.key] = (counts[q.key] || 0) + 1; });
+                    const prevKey = result.length ? result[result.length - 1].key : null;
+                    // 剩餘次數最多的題目優先，才不會全部擠在最後
+                    let best = -1;
+                    remaining.forEach((q, i) => {
+                        if (q.key !== prevKey && (best < 0 || counts[q.key] > counts[remaining[best].key])) best = i;
+                    });
+                    result.push(remaining.splice(Math.max(best, 0), 1)[0]);
+                }
+                return result;
+            }
+
+            const filterOp = (gameMode === 'add') ? 'add' : (gameMode === 'sub' ? 'sub' : null);
+            const pool = getAllValidQuestions(filterOp);
+            const weightedPool = pool.map(q => {
+                const { weight, boostLabel } = calculateWeight(q, store, isWrongMode);
+                return { ...q, weight, boostLabel };
+            });
+
+            const list = [];
+            for (let i = 0; i < totalQuestions; i++) {
+                const totalWeight = weightedPool.reduce((sum, item) => sum + item.weight, 0);
+                let r = Math.random() * totalWeight;
+                let pickedIdx = weightedPool.length - 1;
+                for (let k = 0; k < weightedPool.length; k++) {
+                    r -= weightedPool[k].weight;
+                    if (r <= 0) { pickedIdx = k; break; }
+                }
+                // 抽出後移除，同一回合不會重複出同一題
+                list.push(weightedPool.splice(pickedIdx, 1)[0]);
+            }
+            return list;
+        }
+
+        // ================= 計時器管理 =================
+        function startTimers() {
+            stopTimers();
+            questionStartMs = Date.now();
+            timerInterval = setInterval(() => {
+                if (pausedAtMs) return;
+                const now = Date.now();
+                if (!isAnswered) {
+                    const qSec = (now - questionStartMs) / 1000;
+                    document.getElementById('questionTimerText').textContent = `${qSec.toFixed(1)} 秒`;
+                }
+                // 總計 = 各題作答時間加總，與結算畫面一致（不含看回饋的時間）
+                const doneMs = roundResults.reduce((s, r) => s + r.elapsedMs, 0);
+                const totalSec = Math.floor((doneMs + (isAnswered ? 0 : now - questionStartMs)) / 1000);
+                const mm = String(Math.floor(totalSec / 60)).padStart(2, '0');
+                const ss = String(totalSec % 60).padStart(2, '0');
+                document.getElementById('totalTimerText').textContent = `${mm}:${ss}`;
+            }, 100);
+        }
+
+        function stopTimers() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            pausedAtMs = 0;
+        }
+
+        // 開啟彈窗、切到別的 App 或螢幕鎖定時暫停，不把離開的時間算進作答時間
+        function pauseTimers() {
+            if (timerInterval && !pausedAtMs) pausedAtMs = Date.now();
+        }
+        function resumeTimers() {
+            if (!pausedAtMs) return;
+            questionStartMs += Date.now() - pausedAtMs;
+            pausedAtMs = 0;
+        }
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) pauseTimers();
+            else if (document.getElementById('confirmModal').classList.contains('hidden')) resumeTimers();
+        });
+
+        // ================= 開始遊戲 & 載入題目 =================
+        function startGame() {
+            if (gameMode === 'wrong') {
+                const store = loadStore();
+                if (!store.wrongBook || Object.keys(store.wrongBook).length === 0) {
+                    document.getElementById('infoModal').classList.remove('hidden');
+                    return;
+                }
+            }
+            playTone('click');
+            questions = generateQuestions();
+            roundResults = [];
+            currentIndex = 0;
+            starsEarned = 0;
+            comboCount = 0;
+            wrongQuestions = [];
+            showScreen('quizScreen');
+            startTimers();
+            loadQuestion();
+        }
+
+        function startWeakQuickPractice() {
+            selectMode('wrong');
+            startGame();
+        }
+
+        function closeInfoModal() {
+            document.getElementById('infoModal').classList.add('hidden');
+        }
+
+        function updateTopBar() {
+            document.getElementById('progressText').textContent = `第 ${currentIndex + 1} / ${totalQuestions} 題`;
+            document.getElementById('progressBar').style.width = `${((currentIndex + 1) / totalQuestions) * 100}%`;
+            document.getElementById('starCount').textContent = starsEarned;
+
+            const comboBadge = document.getElementById('comboBadge');
+            if (comboCount >= 2) {
+                comboBadge.textContent = `🔥 連對 ${comboCount}`;
+                comboBadge.classList.remove('hidden');
+            } else {
+                comboBadge.classList.add('hidden');
+            }
+        }
+
+        function loadQuestion() {
+            const q = questions[currentIndex];
+            cancelPendingKey();
+            hasWrongOnCurrent = false;
+            wrongCountOnCurrent = 0;
+            wrongAnswersOnCurrent = [];
+            isAnswered = false;
+            hintVisible = false;
+            questionStartMs = Date.now();
+            document.getElementById('questionTimerText').textContent = '0.0 秒';
+
+            const boostBadge = document.getElementById('boostBadge');
+            if (q.boostLabel) {
+                boostBadge.textContent = q.boostLabel;
+                boostBadge.classList.remove('hidden');
+            } else {
+                boostBadge.classList.add('hidden');
+            }
+
+            const symbol = q.op === 'add' ? '+' : '−';
+            const symbolColor = q.op === 'add' ? 'text-orange-500' : 'text-blue-500';
+
+            document.getElementById('questionText').innerHTML = `
+                <span>${q.a}</span>
+                <span class="${symbolColor}">${symbol}</span>
+                <span>${q.b}</span>
+                <span class="text-gray-400">=</span>
+                <span id="answerSlot" class="answer-slot inline-flex items-center justify-center bg-white border-4 border-dashed border-sky-400 rounded-3xl text-sky-600">?</span>
+            `;
+
+            document.getElementById('feedbackBox').innerHTML = '';
+            document.getElementById('nextBtn').classList.add('hidden');
+            document.getElementById('hintVisual').classList.add('hidden');
+            document.getElementById('keypad').classList.remove('opacity-45', 'pointer-events-none');
+            updateTopBar();
+        }
+
+        // ================= 視覺化蘋果數數提示 =================
+        function toggleHint() {
+            // 連點「下一題」時，第二下會落在移位後的提示鈕上，忽略它
+            if (!isAnswered && Date.now() - questionStartMs < 350) return;
+            playTone('click');
+            const q = questions[currentIndex];
+            const hintBox = document.getElementById('hintVisual');
+            hintVisible = !hintVisible;
+
+            if (!hintVisible) {
+                hintBox.classList.add('hidden');
+                return;
+            }
+
+            let html = '';
+            if (q.op === 'add') {
+                html += `<div class="flex flex-wrap items-center justify-center gap-1 bg-orange-50 px-2.5 py-1.5 rounded-2xl border-2 border-orange-200">`;
+                if (q.a === 0) html += `<span class="text-base font-bold text-gray-400 px-2">0個</span>`;
+                else for (let i = 0; i < q.a; i++) html += `<span class="text-2xl sm:text-4xl">🍎</span>`;
+                html += `</div>`;
+                html += `<span class="text-2xl sm:text-4xl font-black text-orange-500 mx-1">+</span>`;
+                html += `<div class="flex flex-wrap items-center justify-center gap-1 bg-emerald-50 px-2.5 py-1.5 rounded-2xl border-2 border-emerald-200">`;
+                if (q.b === 0) html += `<span class="text-base font-bold text-gray-400 px-2">0個</span>`;
+                else for (let i = 0; i < q.b; i++) html += `<span class="text-2xl sm:text-4xl">🍏</span>`;
+                html += `</div>`;
+            } else {
+                html += `<div class="flex flex-wrap items-center justify-center gap-1.5">`;
+                if (q.a === 0) {
+                    html += `<span class="text-base sm:text-xl font-bold text-gray-400">原本是 0 個，沒有蘋果喔！</span>`;
+                } else {
+                    for (let i = 0; i < q.a; i++) {
+                        const isRemoved = i >= q.a - q.b;
+                        html += `<span class="text-2xl sm:text-4xl inline-block ${isRemoved ? 'crossed-out' : ''}">🍎</span>`;
+                    }
+                }
+                html += `</div>`;
+            }
+
+            hintBox.innerHTML = html;
+            hintBox.classList.remove('hidden');
+        }
+
+        // ================= 答題判斷與精準紀錄 =================
+        const praiseWords = ['太棒了！', '你好聰明！', '答對囉！', '好厲害！', '超級棒！'];
+
+        // 錯題本：答錯立刻記錄；之後連續 3 次「一次答對」就自動移除
+        const GRADUATE_STREAK = 3;
+
+        function recordWrongAnswer(q, userVal) {
+            const store = loadStore();
+            const wb = store.wrongBook[q.key] || (store.wrongBook[q.key] = {
+                a: q.a, b: q.b, op: q.op, answer: q.answer,
+                wrongCount: 0, wrongAnswers: [], lastWrongAt: ''
+            });
+            wb.wrongCount++;
+            wb.streak = 0;
+            wb.lastWrongAt = new Date().toISOString();
+            if (!wb.wrongAnswers.includes(userVal)) wb.wrongAnswers.push(userVal);
+            saveStore(store);
+        }
+
+        // 一次答對時呼叫；回傳 true 代表這題剛從錯題本畢業
+        function recordFirstTryCorrect(q) {
+            const store = loadStore();
+            const wb = store.wrongBook[q.key];
+            if (!wb) return false;
+            wb.streak = (wb.streak || 0) + 1;
+            const graduated = wb.streak >= GRADUATE_STREAK;
+            if (graduated) delete store.wrongBook[q.key];
+            saveStore(store);
+            return graduated;
+        }
+
+        function submitAnswer(userVal) {
+            if (isAnswered) return;
+            const q = questions[currentIndex];
+            cancelPendingKey();
+            const slot = document.getElementById('answerSlot');
+            const card = document.getElementById('questionCard');
+            const feedback = document.getElementById('feedbackBox');
+
+            slot.textContent = userVal;
+
+            if (userVal === q.answer) {
+                isAnswered = true;
+                const elapsedMs = Math.max(100, Date.now() - questionStartMs);
+                document.getElementById('questionTimerText').textContent = `${(elapsedMs / 1000).toFixed(1)} 秒`;
+
+                playTone('correct');
+                spawnStarBurst();
+
+                slot.className = 'answer-slot inline-flex items-center justify-center bg-green-100 border-4 border-green-500 rounded-3xl text-green-700 animate-bounce-in';
+
+                let graduated = false;
+                if (!hasWrongOnCurrent) {
+                    graduated = recordFirstTryCorrect(q);
+                    starsEarned++;
+                    comboCount++;
+                } else {
+                    comboCount = 0;
+                }
+
+                // 記錄本題結果
+                roundResults.push({
+                    a: q.a, b: q.b, op: q.op, key: q.key, answer: q.answer,
+                    elapsedMs,
+                    firstCorrect: !hasWrongOnCurrent,
+                    wrongCount: wrongCountOnCurrent,
+                    wrongAnswers: [...wrongAnswersOnCurrent]
+                });
+
+                let msg = praiseWords[Math.floor(Math.random() * praiseWords.length)];
+                if (comboCount >= 3) msg = `🔥 連續答對 ${comboCount} 題！`;
+                if (graduated) msg = '這題學會了，錯題畢業！';
+                feedback.innerHTML = `<span class="text-green-600">🎉 ${msg} <span class="text-lg sm:text-2xl text-emerald-500">(${(elapsedMs / 1000).toFixed(1)}秒)</span></span>`;
+
+                document.getElementById('keypad').classList.add('opacity-45', 'pointer-events-none');
+                document.getElementById('nextBtnText').textContent = (currentIndex + 1 === totalQuestions) ? '看成績' : '下一題';
+                document.getElementById('nextBtn').classList.remove('hidden');
+                updateTopBar();
+            } else {
+                playTone('wrong');
+                comboCount = 0;
+                wrongCountOnCurrent++;
+                recordWrongAnswer(q, userVal);
+                if (!wrongAnswersOnCurrent.includes(userVal)) {
+                    wrongAnswersOnCurrent.push(userVal);
+                }
+                updateTopBar();
+
+                if (!hasWrongOnCurrent) {
+                    hasWrongOnCurrent = true;
+                    wrongQuestions.push(q);
+                }
+
+                slot.className = 'answer-slot inline-flex items-center justify-center bg-rose-100 border-4 border-rose-400 rounded-3xl text-rose-600';
+                card.classList.remove('animate-shake');
+                void card.offsetWidth;
+                card.classList.add('animate-shake');
+
+                feedback.innerHTML = `<span class="text-rose-500">😊 差一點點！再試一次喔！</span>`;
+                if (!hintVisible) {
+                    document.getElementById('hintBtn').classList.add('ring-4', 'ring-amber-300');
+                    setTimeout(() => document.getElementById('hintBtn').classList.remove('ring-4', 'ring-amber-300'), 800);
+                }
+            }
+        }
+
+        function nextQuestion() {
+            if (!isAnswered) return; // 防止連點跳題或重複存檔
+            isAnswered = false;
+            playTone('click');
+            currentIndex++;
+            if (currentIndex >= totalQuestions) {
+                finishRoundAndSave();
+            } else {
+                loadQuestion();
+            }
+        }
+
+        function spawnStarBurst() {
+            const icons = ['⭐', '🌟', '✨', '🎉', '💛'];
+            const cx = window.innerWidth * 0.5;
+            const cy = window.innerHeight * 0.35;
+            for (let i = 0; i < 16; i++) {
+                const el = document.createElement('div');
+                el.className = 'confetti-star';
+                el.textContent = icons[Math.floor(Math.random() * icons.length)];
+                const angle = (Math.PI * 2 * i) / 16 + (Math.random() - 0.5) * 0.3;
+                const dist = 90 + Math.random() * 170;
+                el.style.left = `${cx}px`;
+                el.style.top = `${cy}px`;
+                el.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
+                el.style.setProperty('--ty', `${Math.sin(angle) * dist - 40}px`);
+                el.style.setProperty('--rot', `${(Math.random() - 0.5) * 360}deg`);
+                document.body.appendChild(el);
+                setTimeout(() => el.remove(), 980);
+            }
+        }
+
+        // ================= 儲存回合數據 & 結算 =================
+        function finishRoundAndSave() {
+            stopTimers();
+            const totalRoundMs = roundResults.reduce((s, r) => s + r.elapsedMs, 0);
+            const avgMs = totalRoundMs / Math.max(1, roundResults.length);
+            const accuracy = Math.round((starsEarned / totalQuestions) * 100);
+
+            const store = loadStore();
+
+            // 檢查是否破歷史最佳平均秒數（至少答對率 >= 70%）
+            const prevValidSessions = store.sessions.filter(s => s.accuracy >= 70);
+            const prevBestAvg = prevValidSessions.length > 0
+                ? Math.min(...prevValidSessions.map(s => s.avgSec))
+                : null;
+            const currentAvgSec = Number((avgMs / 1000).toFixed(2));
+            const isNewRecord = (accuracy >= 70 && (prevBestAvg === null || currentAvgSec < prevBestAvg));
+
+            // 寫入本回合 session
+            const modeLabels = { smart: '智慧混練', wrong: '錯題特訓', add: '加法練習', sub: '減法練習' };
+            store.sessions.push({
+                date: new Date().toISOString(),
+                mode: gameMode,
+                modeLabel: modeLabels[gameMode] || gameMode,
+                count: totalQuestions,
+                firstCorrect: starsEarned,
+                accuracy,
+                totalSec: Math.round(totalRoundMs / 1000),
+                avgSec: currentAvgSec
+            });
+
+            // 更新每道題目、每個數字 (0~10) 與運算類型的統計
+            roundResults.forEach(r => {
+                // 題目統計
+                if (!store.questionStats[r.key]) {
+                    store.questionStats[r.key] = { a: r.a, b: r.b, op: r.op, attempts: 0, firstCorrect: 0, wrongCount: 0, totalTimeMs: 0 };
+                }
+                const qs = store.questionStats[r.key];
+                qs.attempts++;
+                if (r.firstCorrect) qs.firstCorrect++;
+                qs.wrongCount += r.wrongCount;
+                qs.totalTimeMs += r.elapsedMs;
+
+                // 運算類型統計
+                const os = store.opStats[r.op];
+                os.attempts++;
+                if (r.firstCorrect) os.firstCorrect++;
+                os.wrongCount += r.wrongCount;
+                os.totalTimeMs += r.elapsedMs;
+
+                // 數字 0~10 統計 (a 與 b 若不同則各記一次)
+                const digits = r.a === r.b ? [r.a] : [r.a, r.b];
+                digits.forEach(d => {
+                    const dk = String(d);
+                    if (!store.digitStats[dk]) {
+                        store.digitStats[dk] = { attempts: 0, firstCorrect: 0, wrongCount: 0, totalTimeMs: 0 };
+                    }
+                    const ds = store.digitStats[dk];
+                    ds.attempts++;
+                    if (r.firstCorrect) ds.firstCorrect++;
+                    ds.wrongCount += r.wrongCount;
+                    ds.totalTimeMs += r.elapsedMs;
+                });
+            });
+
+            saveStore(store);
+            showResults(currentAvgSec, Math.round(totalRoundMs / 1000), isNewRecord, prevBestAvg);
+        }
+
+        function showResults(avgSec, totalSec, isNewRecord, prevBestAvg) {
+            playTone('win');
+            showScreen('resultScreen');
+
+            const ratio = starsEarned / totalQuestions;
+            let starsHtml = '⭐', title = '完成挑戰囉！', subtitle = '很棒沒有放棄，我們一起再試一次吧！', trophy = '🌈';
+            if (ratio === 1) {
+                starsHtml = '⭐⭐⭐'; title = '太厲害了！滿分！'; subtitle = '你是小小算數大王，全部一次答對！'; trophy = '👑';
+            } else if (ratio >= 0.7) {
+                starsHtml = '⭐⭐⭐'; title = '表現超級棒！'; subtitle = '你收集了好多閃亮亮的星星！'; trophy = '🏆';
+            } else if (ratio >= 0.4) {
+                starsHtml = '⭐⭐'; title = '做得很好喔！'; subtitle = '再練習一下，很快就會變超級厲害！'; trophy = '🥈';
+            }
+
+            document.getElementById('resultTrophy').textContent = trophy;
+            document.getElementById('resultTitle').textContent = title;
+            document.getElementById('resultSubtitle').textContent = subtitle;
+            document.getElementById('resultStars').textContent = starsHtml;
+            document.getElementById('scoreText').textContent = `${starsEarned} / ${totalQuestions}`;
+            document.getElementById('totalStarsText').textContent = `${starsEarned} ⭐`;
+            document.getElementById('avgTimeResultText').textContent = `${avgSec.toFixed(1)} 秒`;
+            document.getElementById('roundTotalTimeText').textContent = `${totalSec} 秒`;
+
+            const newRecordBadge = document.getElementById('newRecordBadge');
+            if (isNewRecord && prevBestAvg !== null) {
+                newRecordBadge.textContent = `🎉 破紀錄囉！平均 ${avgSec.toFixed(1)}秒（原紀錄 ${prevBestAvg.toFixed(1)}秒）`;
+                newRecordBadge.classList.remove('hidden');
+            } else if (isNewRecord) {
+                newRecordBadge.textContent = `🎉 寫下第一次最佳紀錄：平均 ${avgSec.toFixed(1)}秒！`;
+                newRecordBadge.classList.remove('hidden');
+            } else {
+                newRecordBadge.classList.add('hidden');
+            }
+
+            // 找出本回合表現最棒的亮點
+            const fastest = roundResults.filter(r => r.firstCorrect).sort((a, b) => a.elapsedMs - b.elapsedMs)[0];
+            const highlightBox = document.getElementById('progressHighlightBox');
+            if (fastest) {
+                const sym = fastest.op === 'add' ? '+' : '−';
+                document.getElementById('progressHighlightText').textContent =
+                    `本回合最快答對的是「${fastest.a} ${sym} ${fastest.b} = ${fastest.answer}」，只花了 ${(fastest.elapsedMs / 1000).toFixed(1)} 秒！`;
+                highlightBox.classList.remove('hidden');
+            } else {
+                highlightBox.classList.add('hidden');
+            }
+
+            const reviewSection = document.getElementById('reviewSection');
+            const wrongList = document.getElementById('wrongList');
+            if (wrongQuestions.length > 0) {
+                reviewSection.classList.remove('hidden');
+                wrongList.innerHTML = wrongQuestions.map(q => {
+                    const sym = q.op === 'add' ? '+' : '−';
+                    return `<span class="bg-white border-3 border-rose-200 text-rose-700 font-black px-3.5 py-1.5 rounded-2xl text-lg sm:text-2xl shadow-sm">
+                        ${q.a} ${sym} ${q.b} = <span class="text-green-600">${q.answer}</span>
+                    </span>`;
+                }).join('');
+            } else {
+                reviewSection.classList.add('hidden');
+            }
+        }
+
+        // ================= 📊 學習紀錄與成長歷程頁面 =================
+        function openStatsScreen(initialTab = 'overview') {
+            playTone('click');
+            renderStats();
+            switchStatsTab(initialTab);
+            showScreen('statsScreen');
+        }
+
+        function switchStatsTab(tab) {
+            playTone('click');
+            const isOverview = (tab === 'overview');
+            document.getElementById('statsOverviewTab').classList.toggle('hidden', !isOverview);
+            document.getElementById('statsWrongTab').classList.toggle('hidden', isOverview);
+            document.getElementById('tabBtnOverview').classList.toggle('btn-selected', isOverview);
+            document.getElementById('tabBtnWrong').classList.toggle('btn-selected', !isOverview);
+        }
+
+        function renderStats() {
+            const store = loadStore();
+            const wrongBookEntries = Object.entries(store.wrongBook || {})
+                .map(([key, item]) => ({ key, ...item }))
+                .sort((a, b) => b.wrongCount - a.wrongCount);
+
+            document.getElementById('wrongTabBadge').textContent = wrongBookEntries.length;
+            renderWrongBook(wrongBookEntries);
+
+            const hasData = store.sessions.length > 0;
+            document.getElementById('statsEmpty').classList.toggle('hidden', hasData);
+            document.getElementById('statsContent').classList.toggle('hidden', !hasData);
+            if (!hasData) return;
+
+            // 總覽
+            const totalRounds = store.sessions.length;
+            const totalAttempts = store.sessions.reduce((s, r) => s + r.count, 0);
+            const totalFirstCorrect = store.sessions.reduce((s, r) => s + r.firstCorrect, 0);
+            const overallAcc = Math.round((totalFirstCorrect / Math.max(1, totalAttempts)) * 100);
+            // 與「破紀錄」相同標準：答對率 70% 以上才列入最佳秒數
+            const validAvgs = store.sessions.filter(s => s.accuracy >= 70).map(s => s.avgSec);
+
+            document.getElementById('statTotalRounds').textContent = `${totalRounds} 回合`;
+            document.getElementById('statTotalAttempts').textContent = `${totalAttempts} 題`;
+            document.getElementById('statOverallAcc').textContent = `${overallAcc}%`;
+            document.getElementById('statBestAvg').textContent = validAvgs.length ? `${Math.min(...validAvgs).toFixed(1)} 秒` : '-';
+
+            // 加法 vs 減法
+            const addSt = store.opStats.add;
+            const subSt = store.opStats.sub;
+            const addAcc = addSt.attempts ? Math.round((addSt.firstCorrect / addSt.attempts) * 100) : 0;
+            const subAcc = subSt.attempts ? Math.round((subSt.firstCorrect / subSt.attempts) * 100) : 0;
+
+            document.getElementById('statAddCount').textContent = `${addSt.attempts} 題`;
+            document.getElementById('statAddAcc').textContent = addSt.attempts ? `${addAcc}%` : '-';
+            document.getElementById('statAddAccBar').style.width = `${addAcc}%`;
+            document.getElementById('statAddTime').textContent = addSt.attempts ? `${((addSt.totalTimeMs / addSt.attempts) / 1000).toFixed(1)} 秒` : '-';
+
+            document.getElementById('statSubCount').textContent = `${subSt.attempts} 題`;
+            document.getElementById('statSubAcc').textContent = subSt.attempts ? `${subAcc}%` : '-';
+            document.getElementById('statSubAccBar').style.width = `${subAcc}%`;
+            document.getElementById('statSubTime').textContent = subSt.attempts ? `${((subSt.totalTimeMs / subSt.attempts) / 1000).toFixed(1)} 秒` : '-';
+
+            // Top 5 最需要加強題目
+            const weakList = Object.entries(store.questionStats)
+                .map(([key, qs]) => {
+                    const avgSec = (qs.totalTimeMs / Math.max(1, qs.attempts)) / 1000;
+                    const errRate = qs.wrongCount / Math.max(1, qs.attempts);
+                    const score = errRate * 10 + Math.max(0, avgSec - 2.5);
+                    return { key, ...qs, avgSec, errRate, score };
+                })
+                .filter(q => q.wrongCount > 0 || q.avgSec > 3.5)
+                .sort((a, b) => b.score - a.score)
+                .slice(0, 5);
+
+            const weakContainer = document.getElementById('topWeakQuestionsList');
+            if (weakList.length === 0) {
+                weakContainer.innerHTML = `<div class="text-center py-6 text-emerald-700 font-black text-lg">🎉 太厲害了！目前沒有明顯的弱點題目！</div>`;
+            } else {
+                weakContainer.innerHTML = weakList.map((q, idx) => {
+                    const sym = q.op === 'add' ? '+' : '−';
+                    const ans = q.op === 'add' ? q.a + q.b : q.a - q.b;
+                    return `<div class="bg-white border-2 border-rose-200 rounded-2xl px-4 py-2.5 flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <span class="w-7 h-7 rounded-full bg-rose-500 text-white font-black flex items-center justify-center text-sm">${idx + 1}</span>
+                            <span class="text-xl font-black text-gray-800">${q.a} ${sym} ${q.b} = <span class="text-emerald-600">${ans}</span></span>
+                        </div>
+                        <div class="text-right text-xs sm:text-sm font-bold">
+                            <div class="text-rose-600">錯 ${q.wrongCount} 次 / 練 ${q.attempts} 次</div>
+                            <div class="text-gray-500">平均 ${q.avgSec.toFixed(1)} 秒</div>
+                        </div>
+                    </div>`;
+                }).join('');
+            }
+
+            // 數字 0~10 熟練度
+            const digitGrid = document.getElementById('digitMasteryGrid');
+            let dHtml = '';
+            for (let d = 0; d <= 10; d++) {
+                const ds = store.digitStats[String(d)];
+                let bg = 'bg-gray-100 border-gray-300 text-gray-500';
+                let label = '未練';
+                let avgStr = '-';
+                if (ds && ds.attempts > 0) {
+                    const acc = ds.firstCorrect / ds.attempts;
+                    const avg = (ds.totalTimeMs / ds.attempts) / 1000;
+                    avgStr = `${avg.toFixed(1)}s`;
+                    if (acc < 0.7 || avg > 5) {
+                        bg = 'bg-rose-100 border-rose-400 text-rose-800';
+                        label = '待加強';
+                    } else if (acc < 0.9 || avg > 3.5) {
+                        bg = 'bg-amber-100 border-amber-400 text-amber-800';
+                        label = '練習中';
+                    } else {
+                        bg = 'bg-emerald-100 border-emerald-400 text-emerald-800';
+                        label = '熟練';
+                    }
+                }
+                dHtml += `<div class="${bg} border-2 rounded-2xl p-2 text-center">
+                    <div class="text-2xl font-black">${d}</div>
+                    <div class="text-[11px] font-bold leading-tight">${label}</div>
+                    <div class="text-[11px] opacity-80">${avgStr}</div>
+                </div>`;
+            }
+            digitGrid.innerHTML = dHtml;
+
+            renderTrend(store.sessions.slice(-10));
+            renderRecentSessions(store.sessions.slice(-10).reverse());
+        }
+
+        function formatDateTime(iso) {
+            const d = new Date(iso);
+            return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+        }
+
+        // 最近 10 回合趨勢：長條高度 = 平均每題秒數，顏色 = 一次答對率
+        function renderTrend(sessions) {
+            const maxSec = Math.max(1, ...sessions.map(s => s.avgSec));
+            document.getElementById('trendChart').innerHTML = sessions.map(s => {
+                const color = s.accuracy >= 90 ? 'bg-emerald-400' : (s.accuracy >= 70 ? 'bg-amber-400' : 'bg-rose-400');
+                return `<div class="flex-1 max-w-[72px] h-full flex flex-col items-center justify-end">
+                    <div class="text-xs sm:text-sm font-black text-sky-800 whitespace-nowrap">${s.avgSec.toFixed(1)}秒</div>
+                    <div class="${color} w-full rounded-t-xl" style="height: ${Math.max(4, s.avgSec / maxSec * 96)}px"></div>
+                    <div class="text-xs sm:text-sm font-bold text-gray-600 mt-1">${s.accuracy}%</div>
+                </div>`;
+            }).join('');
+        }
+
+        function renderRecentSessions(sessions) {
+            document.getElementById('recentSessionsBody').innerHTML = sessions.map(s => `
+                <tr class="border-b border-gray-100">
+                    <td class="py-2 px-2 whitespace-nowrap">${formatDateTime(s.date)}</td>
+                    <td class="py-2 px-2 whitespace-nowrap">${s.modeLabel}</td>
+                    <td class="py-2 px-2">${s.count} 題</td>
+                    <td class="py-2 px-2">${s.accuracy}%</td>
+                    <td class="py-2 px-2">${s.totalSec} 秒</td>
+                    <td class="py-2 px-2">${s.avgSec.toFixed(1)} 秒</td>
+                </tr>`).join('');
+        }
+
+        // ================= 📕 錯題本渲染與管理 =================
+        function renderWrongBook(entries) {
+            const emptyEl = document.getElementById('wrongBookEmpty');
+            const listEl = document.getElementById('wrongBookList');
+            const trainBtn = document.getElementById('btnTrainWrongBook');
+
+            if (entries.length === 0) {
+                emptyEl.classList.remove('hidden');
+                listEl.innerHTML = '';
+                trainBtn.classList.add('opacity-50');
+                return;
+            }
+            emptyEl.classList.add('hidden');
+            trainBtn.classList.remove('opacity-50');
+
+            listEl.innerHTML = entries.map(item => {
+                const sym = item.op === 'add' ? '+' : '−';
+                const dt = item.lastWrongAt ? new Date(item.lastWrongAt) : null;
+                const timeStr = dt
+                    ? `${dt.getMonth() + 1}/${dt.getDate()} ${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`
+                    : '-';
+                const wrongAnsText = (item.wrongAnswers && item.wrongAnswers.length > 0)
+                    ? item.wrongAnswers.join(', ')
+                    : '無紀錄';
+
+                return `<div class="bg-white border-3 border-rose-200 rounded-3xl p-4 shadow-sm flex items-center justify-between gap-3">
+                    <div>
+                        <div class="text-2xl sm:text-3xl font-black text-gray-800">
+                            ${item.a} <span class="${item.op === 'add' ? 'text-orange-500' : 'text-blue-500'}">${sym}</span> ${item.b} = <span class="text-emerald-600">${item.answer}</span>
+                        </div>
+                        <div class="text-sm font-bold text-rose-600 mt-1">
+                            累計答錯 <span class="text-base font-black">${item.wrongCount}</span> 次
+                        </div>
+                        <div class="text-xs sm:text-sm font-bold text-gray-500 mt-0.5">
+                            曾誤答：<span class="text-rose-500 font-black">${wrongAnsText}</span> ｜ 最近：${timeStr}
+                        </div>
+                        <div class="text-xs sm:text-sm font-bold text-emerald-700 mt-0.5">
+                            連續答對 ${item.streak || 0} / ${GRADUATE_STREAK} 次
+                        </div>
+                    </div>
+                    <button onclick="removeWrongItem('${item.key}')" class="btn-3d bg-gray-100 hover:bg-rose-100 border-2 border-gray-200 hover:border-rose-300 text-gray-600 hover:text-rose-600 font-black px-3 py-2 rounded-2xl text-sm cursor-pointer flex-shrink-0" title="從錯題本移除">
+                        ✓ 已會
+                    </button>
+                </div>`;
+            }).join('');
+        }
+
+        function removeWrongItem(key) {
+            playTone('click');
+            const store = loadStore();
+            if (store.wrongBook && store.wrongBook[key]) {
+                delete store.wrongBook[key];
+                saveStore(store);
+                renderStats();
+            }
+        }
+
+        function openClearWrongModal() {
+            playTone('click');
+            document.getElementById('clearWrongModal').classList.remove('hidden');
+        }
+        function closeClearWrongModal() {
+            playTone('click');
+            document.getElementById('clearWrongModal').classList.add('hidden');
+        }
+        function clearWrongBookOnly() {
+            playTone('click');
+            const store = loadStore();
+            store.wrongBook = {};
+            saveStore(store);
+            closeClearWrongModal();
+            renderStats();
+        }
+
+        // ================= 清除紀錄二次確認 =================
+        function openClearModal() {
+            playTone('click');
+            document.getElementById('clearModal').classList.remove('hidden');
+        }
+        function closeClearModal() {
+            playTone('click');
+            document.getElementById('clearModal').classList.add('hidden');
+        }
+        function clearAllHistory() {
+            playTone('click');
+            saveStore(getDefaultStore());
+            closeClearModal();
+            renderStats();
+        }
+
+        // ================= 電腦實體鍵盤支援 =================
+        // 按「1」後稍等一下，若接著按「0」就視為 10
+        let pendingOne = null;
+        function cancelPendingKey() {
+            clearTimeout(pendingOne);
+            pendingOne = null;
+        }
+
+        document.addEventListener('keydown', (e) => {
+            const quizVisible = !document.getElementById('quizScreen').classList.contains('hidden');
+            const modalOpen = !document.getElementById('confirmModal').classList.contains('hidden');
+            if (!quizVisible || modalOpen || e.repeat) return;
+
+            if (e.key === 'Enter' && isAnswered) {
+                e.preventDefault(); // 避免同時觸發目前聚焦的按鈕
+                nextQuestion();
+                return;
+            }
+            if (isAnswered || !/^[0-9]$/.test(e.key)) return;
+
+            if (pendingOne) {
+                cancelPendingKey();
+                submitAnswer(e.key === '0' ? 10 : 1);
+                if (e.key === '0' || isAnswered) return;
+            }
+            if (e.key === '1') {
+                pendingOne = setTimeout(() => { pendingOne = null; submitAnswer(1); }, 500);
+            } else {
+                submitAnswer(parseInt(e.key, 10));
+            }
+        });
+
+        // iPad Safari 需要有 touchstart 監聽，按鈕才會出現按下的效果
+        document.addEventListener('touchstart', () => {}, { passive: true });
+    </script>
+</body>
+</html>
+</html>

@@ -1,0 +1,10 @@
+{
+  "name": "小熊摘星星",
+  "short_name": "小熊摘星星",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FFFBEB",
+  "theme_color": "#FEF3C7",
+  "icons": [{ "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }]
+}
