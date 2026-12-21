@@ -16,7 +16,7 @@
     <!-- 引入親切可愛的圓體字型 -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bpmf+Huninn&family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
 
     <style>
         /* ================= 真正滿版設定 (100vw x 100dvh) ================= */
@@ -51,7 +51,8 @@
 
         /* 孩子會看到的畫面：國字右側帶注音（Bpmf Huninn 注音粉圓） */
         .zhuyin {
-            font-family: 'Fredoka', 'Bpmf Huninn', 'Noto Sans TC', sans-serif;
+            /* 注音字型必須排第一：Safari 遇到破音字（字＋異體字選擇子）只查第一個字型 */
+            font-family: 'Bpmf Huninn', 'Fredoka', 'Noto Sans TC', sans-serif;
             font-synthesis: none; /* 避免模擬粗體讓注音糊在一起 */
         }
 
@@ -799,6 +800,19 @@
             ['重練', '10'],      // ㄔㄨㄥˊ
             ['囉', '2']          // ˙ㄌㄨㄛ
         ];
+
+        // 自動收集本頁（含程式內文字）用到的國字，連同異體字選擇子只載入「一份」注音字型。
+        // 字型裡不含英文數字，所以數字會沿用後面的 Fredoka 圓體。
+        (function loadZhuyinFont() {
+            const source = document.documentElement.outerHTML.replace(/<!--[\s\S]*?-->|\/\/.*|\/\*[\s\S]*?\*\//g, '');
+            const chars = [...new Set(source.match(/[\u3001-\u301F\u4E00-\u9FFF\uFF01-\uFF5E]/g))].sort().join('');
+            const selectors = String.fromCodePoint(0xE01E1, 0xE01E2, 0xE01E3);
+            const link = document.createElement('link');
+            link.rel = 'stylesheet';
+            link.href = 'https://fonts.googleapis.com/css2?family=Bpmf+Huninn&display=swap&text=' + encodeURIComponent(chars + selectors);
+            document.head.appendChild(link);
+        })();
+
         const zhuyinPattern = new RegExp(ZHUYIN_READINGS.map(([word]) => word).join('|'), 'g');
         const zhuyinMap = new Map(ZHUYIN_READINGS);
 
