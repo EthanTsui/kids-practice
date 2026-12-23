@@ -68,6 +68,21 @@
             .result-actions > :last-child { grid-column: 1 / -1; }
         }
 
+        /* 計時秒數每 0.1 秒更新，寬度固定才不會推擠旁邊的內容 */
+        #questionTimerText {
+            display: inline-block;
+            min-width: 4.1em;
+            text-align: right;
+            white-space: nowrap;
+        }
+        /* 手機：頂部列固定兩排，避免因數字寬窄忽然換行 */
+        @media (max-width: 639px) {
+            .quiz-topbar { flex-direction: column; align-items: stretch !important; }
+            .quiz-topbar > div { white-space: nowrap; }
+            .quiz-topbar > :last-child { justify-content: space-between; }
+            #comboBadge { margin-left: auto; }
+        }
+
         /* 可愛立體按鈕 */
         .btn-3d {
             transition: transform 0.08s, box-shadow 0.08s;
@@ -327,7 +342,7 @@
         <section id="quizScreen" class="zhuyin hidden w-full h-full flex-col overflow-hidden">
             <!-- 頂部狀態列 -->
             <header class="w-full bg-amber-100/95 px-3 sm:px-5 py-2 sm:py-3 border-b-4 border-amber-300 flex-shrink-0">
-                <div class="flex items-center justify-between gap-2 mb-1.5 flex-wrap">
+                <div class="quiz-topbar flex items-center justify-between gap-2 mb-1.5 flex-wrap">
                     <div class="flex items-center gap-2 sm:gap-3">
                         <button onclick="confirmHome()" class="btn-3d bg-white hover:bg-amber-50 text-amber-800 text-sm sm:text-lg font-black px-3 py-1.5 sm:px-4 sm:py-2 rounded-2xl border-2 border-amber-300 cursor-pointer">
                             🏠 首頁
