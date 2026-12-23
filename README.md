@@ -6,7 +6,7 @@
 
 | 練習 | 資料夾 | 內容 |
 |---|---|---|
-| [小熊摘星星](https://ethantsui.github.io/kids-practice/bear-math/) | `bear-math/` | 0～10 加減法心算、錯題本、學習紀錄 |
+| [小熊摘星星](https://ethantsui.github.io/kids-practice/bear-math/) | `bear-math/` | 0～10 加減法心算、錯題本（答錯或想比較久）、每日練習與學習紀錄 |
 
 ## 新增練習
 
